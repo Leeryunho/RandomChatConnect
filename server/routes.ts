@@ -1,0 +1,200 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { WebSocketServer, WebSocket } from "ws";
+import { storage } from "./storage";
+import { wsMessageSchema, type QueueUser, type ActiveConnection } from "@shared/schema";
+import { nanoid } from "nanoid";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  const httpServer = createServer(app);
+  const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
+
+  // Store WebSocket connections
+  const connections = new Map<string, WebSocket>();
+  const userSockets = new Map<string, string>(); // userId -> socketId
+
+  wss.on('connection', (ws: WebSocket) => {
+    const socketId = nanoid();
+    connections.set(socketId, ws);
+    
+    console.log(`New WebSocket connection: ${socketId}`);
+
+    ws.on('message', async (data: Buffer) => {
+      try {
+        const message = JSON.parse(data.toString());
+        const validatedMessage = wsMessageSchema.parse(message);
+
+        switch (validatedMessage.type) {
+          case 'join_queue': {
+            const { myGender, targetGender, userId } = validatedMessage.data;
+            
+            // Remove user from any existing queue entry
+            storage.removeFromQueue(userId);
+            
+            // Store socket mapping
+            userSockets.set(userId, socketId);
+            
+            const queueUser: QueueUser = {
+              userId,
+              socketId,
+              myGender,
+              targetGender,
+              joinedAt: new Date(),
+            };
+
+            // Try to find a match first
+            const match = storage.findMatch(queueUser);
+            
+            if (match) {
+              // Found a match! Create connection
+              const connection: ActiveConnection = {
+                user1: userId,
+                user2: match.userId,
+                startedAt: new Date(),
+              };
+              
+              storage.addActiveConnection(connection);
+              
+              // Notify both users
+              const userSocket = connections.get(socketId);
+              const matchSocket = connections.get(match.socketId);
+              
+              if (userSocket && userSocket.readyState === WebSocket.OPEN) {
+                userSocket.send(JSON.stringify({
+                  type: 'match_found',
+                  data: { peerId: match.userId, isInitiator: true }
+                }));
+              }
+              
+              if (matchSocket && matchSocket.readyState === WebSocket.OPEN) {
+                matchSocket.send(JSON.stringify({
+                  type: 'match_found',
+                  data: { peerId: userId, isInitiator: false }
+                }));
+              }
+            } else {
+              // No match found, add to queue
+              storage.addToQueue(queueUser);
+              
+              ws.send(JSON.stringify({
+                type: 'queue_joined',
+                data: { position: storage.getQueueSize() }
+              }));
+            }
+            break;
+          }
+
+          case 'leave_queue': {
+            const { userId } = validatedMessage.data;
+            storage.removeFromQueue(userId);
+            userSockets.delete(userId);
+            
+            ws.send(JSON.stringify({
+              type: 'queue_left',
+              data: {}
+            }));
+            break;
+          }
+
+          case 'webrtc_offer': {
+            const { offer, targetUserId } = validatedMessage.data;
+            const targetSocketId = userSockets.get(targetUserId);
+            const targetSocket = targetSocketId ? connections.get(targetSocketId) : null;
+            
+            if (targetSocket && targetSocket.readyState === WebSocket.OPEN) {
+              targetSocket.send(JSON.stringify({
+                type: 'webrtc_offer',
+                data: { offer, fromUserId: getUserIdBySocket(socketId) }
+              }));
+            }
+            break;
+          }
+
+          case 'webrtc_answer': {
+            const { answer, targetUserId } = validatedMessage.data;
+            const targetSocketId = userSockets.get(targetUserId);
+            const targetSocket = targetSocketId ? connections.get(targetSocketId) : null;
+            
+            if (targetSocket && targetSocket.readyState === WebSocket.OPEN) {
+              targetSocket.send(JSON.stringify({
+                type: 'webrtc_answer',
+                data: { answer, fromUserId: getUserIdBySocket(socketId) }
+              }));
+            }
+            break;
+          }
+
+          case 'webrtc_ice_candidate': {
+            const { candidate, targetUserId } = validatedMessage.data;
+            const targetSocketId = userSockets.get(targetUserId);
+            const targetSocket = targetSocketId ? connections.get(targetSocketId) : null;
+            
+            if (targetSocket && targetSocket.readyState === WebSocket.OPEN) {
+              targetSocket.send(JSON.stringify({
+                type: 'webrtc_ice_candidate',
+                data: { candidate, fromUserId: getUserIdBySocket(socketId) }
+              }));
+            }
+            break;
+          }
+
+          case 'disconnect_peer': {
+            const { targetUserId } = validatedMessage.data;
+            const userId = getUserIdBySocket(socketId);
+            
+            if (userId) {
+              storage.removeActiveConnection(userId);
+              
+              const targetSocketId = userSockets.get(targetUserId);
+              const targetSocket = targetSocketId ? connections.get(targetSocketId) : null;
+              
+              if (targetSocket && targetSocket.readyState === WebSocket.OPEN) {
+                targetSocket.send(JSON.stringify({
+                  type: 'peer_disconnected',
+                  data: { fromUserId: userId }
+                }));
+              }
+            }
+            break;
+          }
+        }
+      } catch (error) {
+        console.error('WebSocket message error:', error);
+        ws.send(JSON.stringify({
+          type: 'error',
+          data: { message: 'Invalid message format' }
+        }));
+      }
+    });
+
+    ws.on('close', () => {
+      console.log(`WebSocket connection closed: ${socketId}`);
+      
+      // Clean up user data
+      const userId = getUserIdBySocket(socketId);
+      if (userId) {
+        storage.removeFromQueue(userId);
+        storage.removeActiveConnection(userId);
+        userSockets.delete(userId);
+      }
+      
+      connections.delete(socketId);
+    });
+
+    ws.on('error', (error) => {
+      console.error('WebSocket error:', error);
+    });
+  });
+
+  // Helper function to get userId by socketId
+  function getUserIdBySocket(socketId: string): string | undefined {
+    for (const [userId, userSocketId] of userSockets) {
+      if (userSocketId === socketId) {
+        return userId;
+      }
+    }
+    return undefined;
+  }
+
+  return httpServer;
+}

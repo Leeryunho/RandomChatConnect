@@ -1,0 +1,211 @@
+import { useState, useCallback, useEffect } from 'react';
+import { useWebSocket } from '@/hooks/use-websocket';
+import { useWebRTC } from '@/hooks/use-webrtc';
+import { SafetyModal } from '@/components/ui/safety-modal';
+import { GenderSelection } from '@/components/ui/gender-selection';
+import { VideoChat } from '@/components/ui/video-chat';
+import { VideoControls } from '@/components/ui/video-controls';
+import { Video, Wifi } from 'lucide-react';
+import { nanoid } from 'nanoid';
+
+type AppState = 'safety' | 'gender-selection' | 'matching' | 'chatting';
+type ConnectionStatus = 'connected' | 'connecting' | 'disconnected';
+
+export default function Home() {
+  const [appState, setAppState] = useState<AppState>('safety');
+  const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>('disconnected');
+  const [currentPeerId, setCurrentPeerId] = useState<string | null>(null);
+  const [userId] = useState(() => nanoid());
+  const [isInitiator, setIsInitiator] = useState(false);
+
+  const webrtc = useWebRTC();
+
+  const handleWebSocketMessage = useCallback(async (data: any) => {
+    console.log('WebSocket message:', data);
+
+    switch (data.type) {
+      case 'queue_joined':
+        console.log('Joined queue, position:', data.data.position);
+        break;
+
+      case 'match_found':
+        console.log('Match found:', data.data);
+        setCurrentPeerId(data.data.peerId);
+        setIsInitiator(data.data.isInitiator);
+        setAppState('chatting');
+        setConnectionStatus('connecting');
+        
+        if (data.data.isInitiator) {
+          // Create and send offer
+          const offer = await webrtc.createOffer();
+          if (offer) {
+            sendMessage({
+              type: 'webrtc_offer',
+              data: { offer, targetUserId: data.data.peerId }
+            });
+          }
+        }
+        break;
+
+      case 'webrtc_offer':
+        console.log('Received WebRTC offer');
+        const answer = await webrtc.createAnswer(data.data.offer);
+        if (answer) {
+          sendMessage({
+            type: 'webrtc_answer',
+            data: { answer, targetUserId: data.data.fromUserId }
+          });
+        }
+        break;
+
+      case 'webrtc_answer':
+        console.log('Received WebRTC answer');
+        await webrtc.setRemoteDescription(data.data.answer);
+        setConnectionStatus('connected');
+        break;
+
+      case 'webrtc_ice_candidate':
+        console.log('Received ICE candidate');
+        await webrtc.addIceCandidate(data.data.candidate);
+        break;
+
+      case 'peer_disconnected':
+        console.log('Peer disconnected');
+        handlePeerDisconnect();
+        break;
+
+      case 'error':
+        console.error('WebSocket error:', data.data.message);
+        break;
+    }
+  }, [webrtc]);
+
+  const { isConnected, sendMessage } = useWebSocket(handleWebSocketMessage);
+
+  // Set up WebRTC event handlers
+  useEffect(() => {
+    webrtc.onIceCandidate = (candidate) => {
+      if (currentPeerId) {
+        sendMessage({
+          type: 'webrtc_ice_candidate',
+          data: { candidate, targetUserId: currentPeerId }
+        });
+      }
+    };
+
+    webrtc.onRemoteStream = (stream) => {
+      console.log('Remote stream received');
+      setConnectionStatus('connected');
+    };
+  }, [webrtc, currentPeerId, sendMessage]);
+
+  const handleSafetyAccept = useCallback(() => {
+    setAppState('gender-selection');
+  }, []);
+
+  const handleStartMatching = useCallback((myGender: 'male' | 'female', targetGender: 'male' | 'female' | 'any') => {
+    setAppState('matching');
+    sendMessage({
+      type: 'join_queue',
+      data: { myGender, targetGender, userId }
+    });
+  }, [sendMessage, userId]);
+
+  const handleCancelMatching = useCallback(() => {
+    setAppState('gender-selection');
+    sendMessage({
+      type: 'leave_queue',
+      data: { userId }
+    });
+  }, [sendMessage, userId]);
+
+  const handleNextUser = useCallback(() => {
+    if (currentPeerId) {
+      sendMessage({
+        type: 'disconnect_peer',
+        data: { targetUserId: currentPeerId }
+      });
+    }
+    handlePeerDisconnect();
+    setAppState('matching');
+    // Auto-restart matching with previous preferences
+    // You might want to store previous preferences in state
+  }, [currentPeerId, sendMessage]);
+
+  const handleEndCall = useCallback(() => {
+    if (currentPeerId) {
+      sendMessage({
+        type: 'disconnect_peer',
+        data: { targetUserId: currentPeerId }
+      });
+    }
+    handlePeerDisconnect();
+    setAppState('gender-selection');
+  }, [currentPeerId, sendMessage]);
+
+  const handlePeerDisconnect = useCallback(() => {
+    webrtc.disconnect();
+    setCurrentPeerId(null);
+    setConnectionStatus('disconnected');
+    setIsInitiator(false);
+  }, [webrtc]);
+
+  return (
+    <div className="relative w-full h-screen flex flex-col bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 overflow-hidden">
+      {/* Safety Modal */}
+      {appState === 'safety' && (
+        <SafetyModal onAccept={handleSafetyAccept} />
+      )}
+
+      {/* Header */}
+      <header className="relative z-20 p-4 flex justify-between items-center">
+        <div className="flex items-center space-x-3">
+          <div className="w-10 h-10 bg-gradient-to-r from-primary to-purple-600 rounded-full flex items-center justify-center">
+            <Video className="text-white" size={20} />
+          </div>
+          <h1 className="text-white text-xl font-bold">RandomChat</h1>
+        </div>
+        
+        {/* Connection Status */}
+        <div className="flex items-center space-x-2 bg-black/20 backdrop-blur-sm rounded-full px-4 py-2">
+          <div className={`w-3 h-3 rounded-full ${
+            isConnected ? 'bg-green-500 animate-pulse' : 'bg-red-500'
+          }`} />
+          <span className="text-white text-sm font-medium">
+            {isConnected ? '연결됨' : '연결 중...'}
+          </span>
+        </div>
+      </header>
+
+      {/* Main Video Area */}
+      <VideoChat
+        localStream={webrtc.localStream}
+        remoteStream={webrtc.remoteStream}
+        isMatching={appState === 'matching'}
+        isMatched={appState === 'chatting'}
+        connectionStatus={connectionStatus}
+        onCancelMatching={handleCancelMatching}
+      />
+
+      {/* Bottom Control Panel */}
+      <footer className="relative z-20 p-6">
+        {appState === 'gender-selection' && (
+          <GenderSelection onStartMatching={handleStartMatching} />
+        )}
+        
+        {appState === 'chatting' && (
+          <VideoControls
+            isAudioEnabled={webrtc.isLocalAudioEnabled}
+            isVideoEnabled={webrtc.isLocalVideoEnabled}
+            isScreenSharing={webrtc.isScreenSharing}
+            onToggleAudio={webrtc.toggleAudio}
+            onToggleVideo={webrtc.toggleVideo}
+            onToggleScreenShare={webrtc.toggleScreenShare}
+            onNextUser={handleNextUser}
+            onEndCall={handleEndCall}
+          />
+        )}
+      </footer>
+    </div>
+  );
+}
