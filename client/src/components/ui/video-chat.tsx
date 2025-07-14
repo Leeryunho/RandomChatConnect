@@ -78,7 +78,8 @@ export function VideoChat({
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm rounded-2xl flex flex-col items-center justify-center">
             <Loader2 className="animate-spin w-16 h-16 text-primary mb-4" />
             <h3 className="text-white text-xl font-semibold mb-2">매칭 중...</h3>
-            <p className="text-gray-300 text-sm mb-6">새로운 사용자를 찾고 있습니다</p>
+            <p className="text-gray-300 text-sm mb-2">새로운 사용자를 찾고 있습니다</p>
+            <p className="text-gray-400 text-xs mb-6">잠시만 기다려주세요...</p>
             
             <Button
               onClick={onCancelMatching}

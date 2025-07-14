@@ -5,9 +5,11 @@ import { Users, Heart, Search } from 'lucide-react';
 
 interface GenderSelectionProps {
   onStartMatching: (myGender: 'male' | 'female', targetGender: 'male' | 'female' | 'any') => void;
+  onlineCount?: number;
+  queueSize?: number;
 }
 
-export function GenderSelection({ onStartMatching }: GenderSelectionProps) {
+export function GenderSelection({ onStartMatching, onlineCount = 0, queueSize = 0 }: GenderSelectionProps) {
   const [myGender, setMyGender] = useState<'male' | 'female' | null>(null);
   const [targetGender, setTargetGender] = useState<'male' | 'female' | 'any' | null>(null);
 
@@ -21,6 +23,28 @@ export function GenderSelection({ onStartMatching }: GenderSelectionProps) {
 
   return (
     <div className="max-w-4xl mx-auto">
+      {/* Stats Display */}
+      {onlineCount > 0 && (
+        <div className="mb-4 text-center">
+          <div className="inline-flex items-center space-x-4 bg-black/20 backdrop-blur-sm rounded-full px-6 py-3">
+            <div className="flex items-center space-x-2">
+              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+              <span className="text-white text-sm">
+                현재 온라인: <span className="font-semibold">{onlineCount}명</span>
+              </span>
+            </div>
+            {queueSize > 0 && (
+              <div className="flex items-center space-x-2">
+                <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
+                <span className="text-white text-sm">
+                  대기 중: <span className="font-semibold">{queueSize}명</span>
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+      
       <Card className="bg-black/30 backdrop-blur-md border-white/10 p-6">
         {/* My Gender Selection */}
         <div className="mb-6">

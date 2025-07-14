@@ -58,6 +58,7 @@ export class MemStorage implements IStorage {
     const session: ChatSession = {
       ...insertSession,
       id,
+      status: insertSession.status || "active",
       startedAt: new Date(),
       endedAt: null,
     };
@@ -82,7 +83,7 @@ export class MemStorage implements IStorage {
   }
 
   findMatch(user: QueueUser): QueueUser | null {
-    for (const [, queueUser] of this.matchingQueue) {
+    for (const queueUser of this.matchingQueue.values()) {
       if (queueUser.userId === user.userId) continue;
       
       // Check if genders match

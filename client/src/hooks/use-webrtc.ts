@@ -56,15 +56,44 @@ export function useWebRTC(): UseWebRTCReturn {
 
   const getUserMedia = useCallback(async () => {
     try {
+      // Check if media devices are available
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('미디어 장치가 지원되지 않습니다');
+      }
+
+      // Request camera and microphone permissions
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: true,
-        audio: true,
+        video: {
+          width: { ideal: 1280 },
+          height: { ideal: 720 },
+          facingMode: 'user'
+        },
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true
+        }
       });
+      
+      console.log('Media stream obtained:', stream);
       setLocalStream(stream);
       return stream;
     } catch (error) {
       console.error('Error accessing media devices:', error);
-      throw error;
+      
+      // Try with basic constraints if detailed ones fail
+      try {
+        const basicStream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: true,
+        });
+        console.log('Basic media stream obtained:', basicStream);
+        setLocalStream(basicStream);
+        return basicStream;
+      } catch (basicError) {
+        console.error('Basic media access also failed:', basicError);
+        throw basicError;
+      }
     }
   }, []);
 

@@ -20,10 +20,16 @@ export default function Home() {
 
   const webrtc = useWebRTC();
 
+  const [webSocketSendMessage, setWebSocketSendMessage] = useState<((message: any) => void) | null>(null);
+
   const handleWebSocketMessage = useCallback(async (data: any) => {
-    console.log('WebSocket message:', data);
+    console.log('WebSocket message received:', data);
 
     switch (data.type) {
+      case 'connection_established':
+        console.log('WebSocket connection established:', data.data);
+        break;
+
       case 'queue_joined':
         console.log('Joined queue, position:', data.data.position);
         break;
@@ -36,14 +42,16 @@ export default function Home() {
         setConnectionStatus('connecting');
         
         if (data.data.isInitiator) {
-          // Create and send offer
-          const offer = await webrtc.createOffer();
-          if (offer) {
-            sendMessage({
-              type: 'webrtc_offer',
-              data: { offer, targetUserId: data.data.peerId }
-            });
-          }
+          // Small delay to ensure WebRTC is ready
+          setTimeout(async () => {
+            const offer = await webrtc.createOffer();
+            if (offer && webSocketSendMessage) {
+              webSocketSendMessage({
+                type: 'webrtc_offer',
+                data: { offer, targetUserId: data.data.peerId }
+              });
+            }
+          }, 500);
         }
         break;
 
@@ -74,18 +82,31 @@ export default function Home() {
         handlePeerDisconnect();
         break;
 
+      case 'online_count_update':
+        console.log('Online count updated:', data.data);
+        break;
+
       case 'error':
         console.error('WebSocket error:', data.data.message);
         break;
-    }
-  }, [webrtc]);
 
-  const { isConnected, sendMessage } = useWebSocket(handleWebSocketMessage);
+      default:
+        console.log('Unhandled message type:', data.type);
+        break;
+    }
+  }, [webrtc, webSocketSendMessage]);
+
+  const { isConnected, sendMessage, onlineCount, queueSize } = useWebSocket(handleWebSocketMessage);
+
+  // Store sendMessage reference
+  useEffect(() => {
+    setWebSocketSendMessage(() => sendMessage);
+  }, [sendMessage]);
 
   // Set up WebRTC event handlers
   useEffect(() => {
     webrtc.onIceCandidate = (candidate) => {
-      if (currentPeerId) {
+      if (currentPeerId && sendMessage) {
         sendMessage({
           type: 'webrtc_ice_candidate',
           data: { candidate, targetUserId: currentPeerId }
@@ -167,13 +188,25 @@ export default function Home() {
         </div>
         
         {/* Connection Status */}
-        <div className="flex items-center space-x-2 bg-black/20 backdrop-blur-sm rounded-full px-4 py-2">
-          <div className={`w-3 h-3 rounded-full ${
-            isConnected ? 'bg-green-500 animate-pulse' : 'bg-red-500'
-          }`} />
-          <span className="text-white text-sm font-medium">
-            {isConnected ? '연결됨' : '연결 중...'}
-          </span>
+        <div className="flex items-center space-x-3">
+          {/* Online Users Count */}
+          {isConnected && onlineCount > 0 && (
+            <div className="bg-black/20 backdrop-blur-sm rounded-full px-4 py-2">
+              <span className="text-white text-sm font-medium">
+                온라인: {onlineCount}명
+              </span>
+            </div>
+          )}
+          
+          {/* Connection Status */}
+          <div className="flex items-center space-x-2 bg-black/20 backdrop-blur-sm rounded-full px-4 py-2">
+            <div className={`w-3 h-3 rounded-full ${
+              isConnected ? 'bg-green-500 animate-pulse' : 'bg-red-500'
+            }`} />
+            <span className="text-white text-sm font-medium">
+              {isConnected ? '연결됨' : '연결 중...'}
+            </span>
+          </div>
         </div>
       </header>
 
@@ -190,7 +223,11 @@ export default function Home() {
       {/* Bottom Control Panel */}
       <footer className="relative z-20 p-6">
         {appState === 'gender-selection' && (
-          <GenderSelection onStartMatching={handleStartMatching} />
+          <GenderSelection 
+            onStartMatching={handleStartMatching}
+            onlineCount={onlineCount}
+            queueSize={queueSize}
+          />
         )}
         
         {appState === 'chatting' && (
