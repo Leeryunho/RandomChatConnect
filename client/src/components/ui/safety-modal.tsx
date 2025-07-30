@@ -20,11 +20,11 @@ export function SafetyModal({ onAccept }: SafetyModalProps) {
       <DialogContent className="sm:max-w-lg bg-gradient-to-br from-white via-gray-50 to-gray-100 border-2 border-gray-200 p-8 sm:p-10 rounded-3xl shadow-2xl">
         <DialogTitle className="sr-only">안전한 채팅을 위한 안내</DialogTitle>
         <DialogDescription className="sr-only">화상 채팅 이용 시 안전 수칙과 주의사항</DialogDescription>
-        <div className="text-center mb-8">
-          <div className="w-20 h-20 bg-gradient-to-br from-red-500 via-orange-500 to-yellow-500 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-2xl border-2 border-white">
-            <Shield className="text-white" size={40} />
+        <div className="text-center mb-6">
+          <div className="w-16 h-16 bg-gradient-to-br from-red-500 via-orange-500 to-yellow-500 rounded-xl flex items-center justify-center mx-auto mb-4 shadow-lg border border-white">
+            <Shield className="text-white" size={32} />
           </div>
-          <h2 className="text-3xl font-black text-gray-900 mb-3">안전한 채팅을 위해</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">안전한 채팅을 위해</h2>
           <p className="text-gray-600">전 연령이 이용할 수 있는 건전한 환경입니다</p>
         </div>
         
@@ -45,9 +45,9 @@ export function SafetyModal({ onAccept }: SafetyModalProps) {
         
         <Button 
           onClick={handleAccept}
-          className="w-full h-16 bg-gradient-to-r from-blue-500 via-purple-600 to-pink-500 hover:from-blue-600 hover:to-pink-600 text-white py-4 px-8 rounded-2xl font-black text-xl transition-all duration-300 transform hover:scale-105 shadow-2xl border-2 border-white/30"
+          className="w-full h-12 sm:h-14 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white py-3 px-6 rounded-xl font-bold text-base sm:text-lg transition-all duration-200 transform hover:scale-105 shadow-lg border border-white/20"
         >
-          ✅ 동의하고 시작하기
+          동의하고 시작하기
         </Button>
       </DialogContent>
     </Dialog>
