@@ -197,6 +197,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
             }
             break;
           }
+
+          case 'report_user': {
+            const { reportedUserId, reporterUserId, reason } = validatedMessage.data;
+            
+            console.log(`User ${reporterUserId} reported user ${reportedUserId}${reason ? ` for: ${reason}` : ''}`);
+            
+            // Send confirmation to reporter
+            ws.send(JSON.stringify({
+              type: 'report_submitted',
+              data: { message: '신고가 접수되었습니다.' }
+            }));
+            
+            break;
+          }
         }
       } catch (error) {
         console.error('WebSocket message error:', error);
