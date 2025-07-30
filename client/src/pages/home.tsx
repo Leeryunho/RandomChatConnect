@@ -204,7 +204,7 @@ export default function Home() {
             <Video className="text-white" size={14} />
           </div>
           <div>
-            <h1 className="text-white text-sm font-bold tracking-tight">RandomChat</h1>
+            <h1 className="text-white text-sm font-bold tracking-tight">GLEEBU</h1>
             <p className="text-gray-300 text-xs">실시간 화상 채팅</p>
           </div>
         </div>
