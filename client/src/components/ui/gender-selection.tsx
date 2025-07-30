@@ -45,70 +45,70 @@ export function GenderSelection({ onStartMatching, onlineCount = 0, queueSize = 
         </div>
       )}
       
-      <Card className="bg-gradient-to-br from-black/50 to-black/30 backdrop-blur-2xl border-2 border-white/20 p-6 sm:p-8 rounded-3xl shadow-2xl">
+      <Card className="bg-gradient-to-br from-black/50 to-black/30 backdrop-blur-2xl border border-white/20 p-3 rounded-2xl shadow-lg">
         {/* My Gender Selection */}
-        <div className="mb-4 sm:mb-6">
-          <h3 className="text-white text-lg sm:text-xl font-bold mb-3 text-center">내 성별</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div className="mb-3">
+          <h3 className="text-white text-sm font-bold mb-2 text-center">내 성별</h3>
+          <div className="grid grid-cols-2 gap-1">
             <Button
               onClick={() => setMyGender('male')}
               variant={myGender === 'male' ? 'default' : 'outline'}
-              className={`h-10 px-4 rounded-lg font-medium text-sm transition-all hover:scale-105 shadow-md ${
+              className={`h-8 px-2 rounded-lg font-medium text-xs transition-all hover:scale-105 shadow-md ${
                 myGender === 'male'
                   ? 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white'
                   : 'bg-gradient-to-r from-blue-500/20 to-blue-600/20 hover:from-blue-500/30 hover:to-blue-600/30 text-white backdrop-blur-lg'
               }`}
             >
-              <Users className="mr-1" size={16} />
+              <Users className="mr-1" size={12} />
               남성
             </Button>
             <Button
               onClick={() => setMyGender('female')}
               variant={myGender === 'female' ? 'default' : 'outline'}
-              className={`h-10 px-4 rounded-lg font-medium text-sm transition-all hover:scale-105 shadow-md ${
+              className={`h-8 px-2 rounded-lg font-medium text-xs transition-all hover:scale-105 shadow-md ${
                 myGender === 'female'
                   ? 'bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white'
                   : 'bg-gradient-to-r from-pink-500/20 to-pink-600/20 hover:from-pink-500/30 hover:to-pink-600/30 text-white backdrop-blur-lg'
               }`}
             >
-              <Users className="mr-1" size={16} />
+              <Users className="mr-1" size={12} />
               여성
             </Button>
           </div>
         </div>
         
         {/* Target Gender Selection */}
-        <div className="mb-4 sm:mb-6">
-          <h3 className="text-white text-lg sm:text-xl font-bold mb-3 text-center">만나고 싶은 상대</h3>
-          <div className="grid grid-cols-3 gap-2">
+        <div className="mb-3">
+          <h3 className="text-white text-sm font-bold mb-2 text-center">만나고 싶은 상대</h3>
+          <div className="grid grid-cols-3 gap-1">
             <Button
               onClick={() => setTargetGender('male')}
               variant={targetGender === 'male' ? 'default' : 'outline'}
-              className={`h-9 px-3 rounded-lg font-medium text-xs transition-all hover:scale-105 shadow-md ${
+              className={`h-7 px-2 rounded-lg font-medium text-xs transition-all hover:scale-105 shadow-md ${
                 targetGender === 'male'
                   ? 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white'
                   : 'bg-gradient-to-r from-blue-500/20 to-blue-600/20 hover:from-blue-500/30 hover:to-blue-600/30 text-white backdrop-blur-lg'
               }`}
             >
-              <Users className="mr-1" size={14} />
+              <Users className="mr-0.5" size={10} />
               남성
             </Button>
             <Button
               onClick={() => setTargetGender('female')}
               variant={targetGender === 'female' ? 'default' : 'outline'}
-              className={`h-9 px-3 rounded-lg font-medium text-xs transition-all hover:scale-105 shadow-md ${
+              className={`h-7 px-2 rounded-lg font-medium text-xs transition-all hover:scale-105 shadow-md ${
                 targetGender === 'female'
                   ? 'bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white'
                   : 'bg-gradient-to-r from-pink-500/20 to-pink-600/20 hover:from-pink-500/30 hover:to-pink-600/30 text-white backdrop-blur-lg'
               }`}
             >
-              <Users className="mr-1" size={14} />
+              <Users className="mr-0.5" size={10} />
               여성
             </Button>
             <Button
               onClick={() => setTargetGender('any')}
               variant={targetGender === 'any' ? 'default' : 'outline'}
-              className={`h-9 px-3 rounded-lg font-medium text-xs transition-all hover:scale-105 shadow-md ${
+              className={`h-7 px-2 rounded-lg font-medium text-xs transition-all hover:scale-105 shadow-md ${
                 targetGender === 'any'
                   ? 'bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white'
                   : 'bg-gradient-to-r from-purple-500/20 to-purple-600/20 hover:from-purple-500/30 hover:to-purple-600/30 text-white backdrop-blur-lg'
@@ -124,14 +124,14 @@ export function GenderSelection({ onStartMatching, onlineCount = 0, queueSize = 
         <Button
           onClick={handleStartMatching}
           disabled={!isStartEnabled}
-          className={`w-full h-10 px-4 rounded-lg font-semibold text-sm transition-all hover:scale-105 shadow-md ${
+          className={`w-full h-8 px-3 rounded-lg font-semibold text-xs transition-all hover:scale-105 shadow-md ${
             isStartEnabled
               ? 'bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white'
               : 'bg-gradient-to-r from-gray-600/50 to-gray-700/50 text-gray-400 cursor-not-allowed backdrop-blur-lg'
           }`}
         >
-          <Search className="mr-2" size={16} />
-          {isStartEnabled ? '매칭 시작하기' : '성별을 선택해주세요'}
+          <Search className="mr-1" size={12} />
+          {isStartEnabled ? '매칭 시작' : '성별 선택'}
         </Button>
       </Card>
     </div>
