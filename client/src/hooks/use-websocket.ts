@@ -21,9 +21,12 @@ export function useWebSocket(onMessage?: (data: any) => void): UseWebSocketRetur
   const maxReconnectAttempts = 5;
 
   const connect = useCallback(() => {
+    // Prevent multiple connections
+    if (ws.current?.readyState === WebSocket.CONNECTING || ws.current?.readyState === WebSocket.OPEN) {
+      return;
+    }
+    
     try {
-      // Use development setup for WebSocket
-      const isDev = window.location.hostname === 'localhost' || window.location.hostname.includes('replit.dev');
       const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
       const wsUrl = `${protocol}//${window.location.host}/ws`;
       
@@ -67,17 +70,21 @@ export function useWebSocket(onMessage?: (data: any) => void): UseWebSocketRetur
         }
       };
       
-      ws.current.onclose = () => {
-        console.log('WebSocket disconnected');
+      ws.current.onclose = (event) => {
+        console.log('WebSocket disconnected', event.code, event.reason);
         setIsConnected(false);
         
-        // Attempt to reconnect
-        if (reconnectAttempts.current < maxReconnectAttempts) {
+        // Only reconnect for unexpected closures and if not already attempting
+        if (event.code !== 1000 && event.code !== 1001 && reconnectAttempts.current < maxReconnectAttempts) {
+          const delay = Math.min(1000 * Math.pow(2, reconnectAttempts.current), 30000); // Max 30 seconds
           reconnectAttempts.current++;
+          
           setTimeout(() => {
-            connect();
-          }, 1000 * Math.pow(2, reconnectAttempts.current));
-        } else {
+            if (!ws.current || ws.current.readyState === WebSocket.CLOSED) {
+              connect();
+            }
+          }, delay);
+        } else if (reconnectAttempts.current >= maxReconnectAttempts) {
           setError('Failed to connect to server');
         }
       };

@@ -37,15 +37,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           case 'join_queue': {
             const { myGender, targetGender, userId } = validatedMessage.data;
             
-            // Remove user from any existing queue entry
-            storage.removeFromQueue(userId);
-            
             // Store socket mapping and mark user as online
             userSockets.set(userId, socketId);
             onlineUsers.add(userId);
             
-            // Broadcast online count to all connected users
-            broadcastOnlineCount();
+            // Remove user from any existing queue entry or active connection
+            storage.removeFromQueue(userId);
+            storage.removeActiveConnection(userId);
             
             const queueUser: QueueUser = {
               userId,
@@ -55,7 +53,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               joinedAt: new Date(),
             };
 
-            // Try to find a match first
+            // Try to find a match
             const match = storage.findMatch(queueUser);
             
             if (match) {
@@ -71,6 +69,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
               // Notify both users
               const userSocket = connections.get(socketId);
               const matchSocket = connections.get(match.socketId);
+              
+              console.log(`Match created: ${userId} <-> ${match.userId}`);
               
               if (userSocket && userSocket.readyState === WebSocket.OPEN) {
                 userSocket.send(JSON.stringify({
@@ -97,6 +97,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
               // No match found, add to queue
               storage.addToQueue(queueUser);
               
+              console.log(`User ${userId} added to queue. Queue size: ${storage.getQueueSize()}`);
+              
               if (ws.readyState === WebSocket.OPEN) {
                 ws.send(JSON.stringify({
                   type: 'queue_joined',
@@ -108,6 +110,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 }));
               }
             }
+            
+            // Broadcast updated online count
+            broadcastOnlineCount();
             break;
           }
 
@@ -242,7 +247,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Helper function to get userId by socketId
   function getUserIdBySocket(socketId: string): string | undefined {
-    for (const [userId, userSocketId] of userSockets.entries()) {
+    const entries = Array.from(userSockets.entries());
+    for (const [userId, userSocketId] of entries) {
       if (userSocketId === socketId) {
         return userId;
       }
@@ -260,7 +266,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
     });
 
-    for (const [socketId, ws] of connections.entries()) {
+    const connectionEntries = Array.from(connections.entries());
+    for (const [socketId, ws] of connectionEntries) {
       if (ws.readyState === WebSocket.OPEN) {
         ws.send(onlineCountMessage);
       }
@@ -270,7 +277,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Periodic cleanup and status broadcast
   setInterval(() => {
     // Clean up closed connections
-    for (const [socketId, ws] of connections.entries()) {
+    const connectionEntries = Array.from(connections.entries());
+    for (const [socketId, ws] of connectionEntries) {
       if (ws.readyState === WebSocket.CLOSED) {
         const userId = getUserIdBySocket(socketId);
         if (userId) {
