@@ -235,9 +235,57 @@ export function useWebRTC(): UseWebRTCReturn {
     setRemoteStream(null);
   }, []);
 
-  // Initialize camera on mount
+  // Initialize enhanced media stream and peer connection
   useEffect(() => {
-    getUserMedia();
+    const initializeMedia = async () => {
+      try {
+        // Enhanced media constraints for better compatibility
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { 
+            width: { min: 320, ideal: 640, max: 1280 },
+            height: { min: 240, ideal: 480, max: 720 },
+            facingMode: 'user',
+            frameRate: { ideal: 30, max: 60 }
+          },
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          },
+        });
+        setLocalStream(stream);
+        console.log('Enhanced media stream obtained:', stream);
+        console.log('Video tracks:', stream.getVideoTracks().map(t => ({ label: t.label, enabled: t.enabled, readyState: t.readyState })));
+        console.log('Audio tracks:', stream.getAudioTracks().map(t => ({ label: t.label, enabled: t.enabled, readyState: t.readyState })));
+        
+        // Ensure video track is enabled
+        stream.getVideoTracks().forEach(track => {
+          track.enabled = true;
+          console.log('Video track enabled:', track.enabled);
+        });
+      } catch (error) {
+        console.error('Error accessing media devices:', error);
+        // Fallback to basic constraints
+        try {
+          const fallbackStream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: true,
+          });
+          setLocalStream(fallbackStream);
+          console.log('Fallback media stream obtained:', fallbackStream);
+          
+          // Ensure fallback video track is enabled
+          fallbackStream.getVideoTracks().forEach(track => {
+            track.enabled = true;
+            console.log('Fallback video track enabled:', track.enabled);
+          });
+        } catch (fallbackError) {
+          console.error('Fallback media access also failed:', fallbackError);
+        }
+      }
+    };
+
+    initializeMedia();
     initializePeerConnection();
     
     return () => {
@@ -248,7 +296,7 @@ export function useWebRTC(): UseWebRTCReturn {
         peerConnection.current.close();
       }
     };
-  }, [getUserMedia, initializePeerConnection]);
+  }, [initializePeerConnection]);
 
   return {
     localStream,
