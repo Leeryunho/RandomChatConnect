@@ -45,73 +45,73 @@ export function GenderSelection({ onStartMatching, onlineCount = 0, queueSize = 
         </div>
       )}
       
-      <Card className="bg-black/30 backdrop-blur-md border-white/10 p-4 sm:p-6">
+      <Card className="bg-gradient-to-br from-black/50 to-black/30 backdrop-blur-2xl border-2 border-white/20 p-6 sm:p-8 rounded-3xl shadow-2xl">
         {/* My Gender Selection */}
-        <div className="mb-4 sm:mb-6">
-          <h3 className="text-white text-base sm:text-lg font-semibold mb-3">내 성별</h3>
-          <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4">
+        <div className="mb-6 sm:mb-8">
+          <h3 className="text-white text-xl sm:text-2xl font-black mb-4 text-center">내 성별</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Button
               onClick={() => setMyGender('male')}
               variant={myGender === 'male' ? 'default' : 'outline'}
-              className={`flex-1 py-4 px-6 rounded-xl font-medium transition-all transform hover:scale-105 ${
+              className={`h-20 px-8 rounded-2xl font-bold text-lg transition-all duration-300 transform hover:scale-105 shadow-2xl border-2 ${
                 myGender === 'male'
-                  ? 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white ring-4 ring-white/50'
-                  : 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white border-0'
+                  ? 'bg-gradient-to-br from-blue-500 via-blue-600 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white border-white/30 ring-4 ring-blue-400/50'
+                  : 'bg-gradient-to-br from-blue-500/20 to-blue-600/20 hover:from-blue-500/40 hover:to-blue-600/40 text-white border-blue-400/50 backdrop-blur-xl'
               }`}
             >
-              <Users className="mr-2" size={20} />
+              <Users className="mr-3" size={28} />
               남성
             </Button>
             <Button
               onClick={() => setMyGender('female')}
               variant={myGender === 'female' ? 'default' : 'outline'}
-              className={`flex-1 py-4 px-6 rounded-xl font-medium transition-all transform hover:scale-105 ${
+              className={`h-20 px-8 rounded-2xl font-bold text-lg transition-all duration-300 transform hover:scale-105 shadow-2xl border-2 ${
                 myGender === 'female'
-                  ? 'bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white ring-4 ring-white/50'
-                  : 'bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white border-0'
+                  ? 'bg-gradient-to-br from-pink-500 via-pink-600 to-pink-700 hover:from-pink-600 hover:to-pink-800 text-white border-white/30 ring-4 ring-pink-400/50'
+                  : 'bg-gradient-to-br from-pink-500/20 to-pink-600/20 hover:from-pink-500/40 hover:to-pink-600/40 text-white border-pink-400/50 backdrop-blur-xl'
               }`}
             >
-              <Users className="mr-2" size={20} />
+              <Users className="mr-3" size={28} />
               여성
             </Button>
           </div>
         </div>
         
         {/* Target Gender Selection */}
-        <div className="mb-4 sm:mb-6">
-          <h3 className="text-white text-base sm:text-lg font-semibold mb-3">만나고 싶은 상대</h3>
-          <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3">
+        <div className="mb-6 sm:mb-8">
+          <h3 className="text-white text-xl sm:text-2xl font-black mb-4 text-center">만나고 싶은 상대</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <Button
               onClick={() => setTargetGender('male')}
               variant={targetGender === 'male' ? 'default' : 'outline'}
-              className={`flex-1 py-4 px-6 rounded-xl font-medium transition-all transform hover:scale-105 ${
+              className={`h-20 px-6 rounded-2xl font-bold text-lg transition-all duration-300 transform hover:scale-105 shadow-2xl border-2 ${
                 targetGender === 'male'
-                  ? 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white ring-4 ring-white/50'
-                  : 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white border-0'
+                  ? 'bg-gradient-to-br from-blue-500 via-blue-600 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white border-white/30 ring-4 ring-blue-400/50'
+                  : 'bg-gradient-to-br from-blue-500/20 to-blue-600/20 hover:from-blue-500/40 hover:to-blue-600/40 text-white border-blue-400/50 backdrop-blur-xl'
               }`}
             >
-              <Users className="mr-2" size={20} />
+              <Users className="mr-2" size={24} />
               남성
             </Button>
             <Button
               onClick={() => setTargetGender('female')}
               variant={targetGender === 'female' ? 'default' : 'outline'}
-              className={`flex-1 py-4 px-6 rounded-xl font-medium transition-all transform hover:scale-105 ${
+              className={`h-20 px-6 rounded-2xl font-bold text-lg transition-all duration-300 transform hover:scale-105 shadow-2xl border-2 ${
                 targetGender === 'female'
-                  ? 'bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white ring-4 ring-white/50'
-                  : 'bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white border-0'
+                  ? 'bg-gradient-to-br from-pink-500 via-pink-600 to-pink-700 hover:from-pink-600 hover:to-pink-800 text-white border-white/30 ring-4 ring-pink-400/50'
+                  : 'bg-gradient-to-br from-pink-500/20 to-pink-600/20 hover:from-pink-500/40 hover:to-pink-600/40 text-white border-pink-400/50 backdrop-blur-xl'
               }`}
             >
-              <Users className="mr-2" size={20} />
+              <Users className="mr-2" size={24} />
               여성
             </Button>
             <Button
               onClick={() => setTargetGender('any')}
               variant={targetGender === 'any' ? 'default' : 'outline'}
-              className={`flex-1 py-4 px-6 rounded-xl font-medium transition-all transform hover:scale-105 ${
+              className={`h-20 px-6 rounded-2xl font-bold text-lg transition-all duration-300 transform hover:scale-105 shadow-2xl border-2 ${
                 targetGender === 'any'
-                  ? 'bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white ring-4 ring-white/50'
-                  : 'bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white border-0'
+                  ? 'bg-gradient-to-br from-purple-500 via-purple-600 to-purple-700 hover:from-purple-600 hover:to-purple-800 text-white border-white/30 ring-4 ring-purple-400/50'
+                  : 'bg-gradient-to-br from-purple-500/20 to-purple-600/20 hover:from-purple-500/40 hover:to-purple-600/40 text-white border-purple-400/50 backdrop-blur-xl'
               }`}
             >
               <Heart className="mr-2" size={20} />
@@ -124,10 +124,14 @@ export function GenderSelection({ onStartMatching, onlineCount = 0, queueSize = 
         <Button
           onClick={handleStartMatching}
           disabled={!isStartEnabled}
-          className="w-full bg-gradient-to-r from-primary to-purple-600 hover:from-primary/90 hover:to-purple-600/90 text-white py-4 px-6 rounded-xl font-bold text-lg transition-all transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+          className={`w-full h-16 px-8 rounded-2xl font-black text-xl transition-all duration-300 transform hover:scale-105 shadow-2xl border-2 ${
+            isStartEnabled
+              ? 'bg-gradient-to-r from-green-500 via-emerald-500 to-green-600 hover:from-green-600 hover:to-emerald-700 text-white border-white/30 ring-4 ring-green-400/50'
+              : 'bg-gradient-to-r from-gray-600/50 to-gray-700/50 text-gray-400 cursor-not-allowed border-gray-600/50 backdrop-blur-xl'
+          }`}
         >
-          <Search className="mr-2" size={20} />
-          채팅 시작하기
+          <Search className="mr-3" size={28} />
+          {isStartEnabled ? '🚀 매칭 시작하기' : '⚠️ 성별을 선택해주세요'}
         </Button>
       </Card>
     </div>
