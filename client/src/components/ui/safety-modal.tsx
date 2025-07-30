@@ -17,14 +17,14 @@ export function SafetyModal({ onAccept }: SafetyModalProps) {
 
   return (
     <Dialog open={isOpen} onOpenChange={() => {}}>
-      <DialogContent className="sm:max-w-lg bg-gradient-to-br from-white via-gray-50 to-gray-100 border-2 border-gray-200 p-8 sm:p-10 rounded-3xl shadow-2xl">
+      <DialogContent className="sm:max-w-md bg-gradient-to-br from-white via-gray-50 to-gray-100 border border-gray-200 p-4 rounded-2xl shadow-lg">
         <DialogTitle className="sr-only">안전한 채팅을 위한 안내</DialogTitle>
         <DialogDescription className="sr-only">화상 채팅 이용 시 안전 수칙과 주의사항</DialogDescription>
-        <div className="text-center mb-6">
-          <div className="w-16 h-16 bg-gradient-to-br from-red-500 via-orange-500 to-yellow-500 rounded-xl flex items-center justify-center mx-auto mb-4 shadow-lg border border-white">
-            <Shield className="text-white" size={32} />
+        <div className="text-center mb-4">
+          <div className="w-12 h-12 bg-gradient-to-br from-red-500 via-orange-500 to-yellow-500 rounded-lg flex items-center justify-center mx-auto mb-3 shadow-lg border border-white">
+            <Shield className="text-white" size={24} />
           </div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">안전한 채팅을 위해</h2>
+          <h2 className="text-lg font-bold text-gray-900 mb-2">안전한 채팅을 위해</h2>
           <p className="text-gray-600">전 연령이 이용할 수 있는 건전한 환경입니다</p>
         </div>
         
@@ -45,7 +45,7 @@ export function SafetyModal({ onAccept }: SafetyModalProps) {
         
         <Button 
           onClick={handleAccept}
-          className="w-full h-10 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white py-2 px-4 rounded-lg font-semibold text-sm transition-all hover:scale-105 shadow-md"
+          className="w-full h-8 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white py-1 px-3 rounded-lg font-semibold text-xs transition-all hover:scale-105 shadow-md"
         >
           동의하고 시작하기
         </Button>

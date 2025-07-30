@@ -32,23 +32,23 @@ export function VideoControls({
   onEndCall,
 }: VideoControlsProps) {
   return (
-    <div className="max-w-2xl mx-auto">
-      <Card className="bg-black/30 backdrop-blur-md border-white/10 p-3 sm:p-4">
-        <div className="flex items-center justify-center space-x-2">
+    <div className="max-w-lg mx-auto">
+      <Card className="bg-black/30 backdrop-blur-md border-white/10 p-2">
+        <div className="flex items-center justify-center space-x-1">
           {/* Audio Toggle */}
           <Button
             onClick={onToggleAudio}
             size="sm"
-            className={`w-9 h-9 rounded-lg transition-all hover:scale-105 shadow-md ${
+            className={`w-7 h-7 rounded-lg transition-all hover:scale-105 shadow-md ${
               isAudioEnabled 
                 ? 'bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800' 
                 : 'bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700'
             }`}
           >
             {isAudioEnabled ? (
-              <Mic className="text-white" size={16} />
+              <Mic className="text-white" size={12} />
             ) : (
-              <MicOff className="text-white" size={16} />
+              <MicOff className="text-white" size={12} />
             )}
           </Button>
           
@@ -56,16 +56,16 @@ export function VideoControls({
           <Button
             onClick={onToggleVideo}
             size="sm"
-            className={`w-9 h-9 rounded-lg transition-all hover:scale-105 shadow-md ${
+            className={`w-7 h-7 rounded-lg transition-all hover:scale-105 shadow-md ${
               isVideoEnabled 
                 ? 'bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800' 
                 : 'bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700'
             }`}
           >
             {isVideoEnabled ? (
-              <Video className="text-white" size={16} />
+              <Video className="text-white" size={12} />
             ) : (
-              <VideoOff className="text-white" size={16} />
+              <VideoOff className="text-white" size={12} />
             )}
           </Button>
           
@@ -73,13 +73,13 @@ export function VideoControls({
           <Button
             onClick={onToggleScreenShare}
             size="sm"
-            className={`w-9 h-9 rounded-lg transition-all hover:scale-105 shadow-md ${
+            className={`w-7 h-7 rounded-lg transition-all hover:scale-105 shadow-md ${
               isScreenSharing 
                 ? 'bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700' 
                 : 'bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800'
             }`}
           >
-            <Monitor className="text-white" size={16} />
+            <Monitor className="text-white" size={12} />
           </Button>
           
           {/* Next User */}

@@ -10,6 +10,7 @@ This is a full-stack video chat application built with React, Express, and WebRT
 - ✅ 넘기기 버튼(다음 사용자) 및 신고 버튼 기능 구현
 - ✅ 신고 기능 서버 연동 및 로깅 시스템 추가
 - ✅ React StrictMode 제거로 개발 환경에서의 중복 실행 방지
+- ✅ 모든 UI 요소 초소형으로 압축하여 모든 휴대폰 화면에 완전히 맞도록 최적화 완료
 
 ## User Preferences
 
