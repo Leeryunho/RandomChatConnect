@@ -105,7 +105,7 @@ export function VideoChat({
         {/* Main Video Area */}
         <div className="flex-1 relative">
           {/* Remote User Video - Main */}
-          <Card className="relative w-full h-full bg-black/30 backdrop-blur-sm border-white/10 overflow-hidden">
+          <Card className="relative w-full h-full bg-gradient-to-br from-black/40 to-black/60 backdrop-blur-lg border-2 border-white/20 overflow-hidden rounded-3xl shadow-2xl">
             <video
               ref={remoteVideoRef}
               className="w-full h-full object-cover"
@@ -114,20 +114,23 @@ export function VideoChat({
             />
             
             {/* Remote User Info */}
-            <div className="absolute bottom-4 left-4 bg-black/50 backdrop-blur-sm rounded-lg px-3 py-2">
-              <span className="text-white text-sm font-medium">상대방</span>
+            <div className="absolute bottom-6 left-6 bg-gradient-to-r from-black/80 to-black/60 backdrop-blur-lg rounded-2xl px-6 py-3 border border-white/20">
+              <span className="text-white text-lg font-bold">상대방</span>
             </div>
             
             {/* Connection Quality Indicator */}
-            <div className="absolute top-4 right-4 flex items-center space-x-1">
-              <div className={`w-2 h-2 rounded-full ${connectionStatus === 'connected' ? 'bg-green-500' : 'bg-gray-400'}`}></div>
-              <div className={`w-2 h-2 rounded-full ${connectionStatus === 'connected' ? 'bg-green-500' : 'bg-gray-400'}`}></div>
-              <div className="w-2 h-2 bg-gray-400 rounded-full"></div>
+            <div className="absolute top-6 right-6 flex items-center space-x-2 bg-black/60 backdrop-blur-lg rounded-2xl px-4 py-2 border border-white/20">
+              <div className={`w-3 h-3 rounded-full ${connectionStatus === 'connected' ? 'bg-green-400 animate-pulse' : 'bg-red-400'}`}></div>
+              <div className={`w-3 h-3 rounded-full ${connectionStatus === 'connected' ? 'bg-green-400' : 'bg-gray-400'}`}></div>
+              <div className="w-3 h-3 bg-gray-400 rounded-full"></div>
+              <span className="text-white text-sm font-medium ml-2">
+                {connectionStatus === 'connected' ? '연결됨' : '연결 중...'}
+              </span>
             </div>
 
             {/* Local User Video - Picture in Picture */}
-            <div className="absolute top-4 left-4 w-24 h-32 sm:w-32 sm:h-40 md:w-40 md:h-48">
-              <Card className="relative w-full h-full bg-black/40 backdrop-blur-sm border-white/20 overflow-hidden">
+            <div className="absolute top-6 left-6 w-32 h-40 sm:w-40 sm:h-52 md:w-48 md:h-64">
+              <Card className="relative w-full h-full bg-black/60 backdrop-blur-lg border-2 border-white/30 overflow-hidden rounded-2xl shadow-2xl">
                 <video
                   ref={localVideoSmallRef}
                   className={`w-full h-full object-cover ${isMirrored ? 'scale-x-[-1]' : ''}`}
@@ -140,13 +143,13 @@ export function VideoChat({
                 <Button
                   onClick={toggleMirror}
                   size="sm"
-                  className="absolute top-1 right-1 w-6 h-6 bg-black/50 backdrop-blur-sm rounded-full hover:bg-black/70 transition-colors p-0"
+                  className="absolute top-2 right-2 w-8 h-8 bg-black/70 backdrop-blur-sm rounded-xl hover:bg-black/90 transition-all duration-200 p-0 border border-white/20"
                 >
-                  <ArrowLeftRight className="text-white" size={12} />
+                  <ArrowLeftRight className="text-white" size={14} />
                 </Button>
                 
-                <div className="absolute bottom-1 left-1 bg-black/50 backdrop-blur-sm rounded px-1 py-0.5">
-                  <span className="text-white text-xs font-medium">나</span>
+                <div className="absolute bottom-2 left-2 bg-gradient-to-r from-black/80 to-black/60 backdrop-blur-sm rounded-xl px-3 py-1">
+                  <span className="text-white text-sm font-semibold">나</span>
                 </div>
               </Card>
             </div>
@@ -154,26 +157,25 @@ export function VideoChat({
         </div>
       </div>
       
-      {/* Chat Control Buttons - Mobile Optimized */}
-      <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex items-center justify-center space-x-3 px-4">
+      {/* Chat Control Buttons - Enhanced Mobile Design */}
+      <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 flex items-center justify-center space-x-4 px-4">
         {/* Report User Button */}
         <Button
           onClick={onReportUser}
           size="lg"
-          className="bg-orange-600 hover:bg-orange-700 text-white w-12 h-12 sm:w-14 sm:h-14 rounded-full shadow-lg transition-all duration-200 flex-shrink-0"
+          className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white w-16 h-16 rounded-2xl shadow-2xl transition-all duration-300 transform hover:scale-110 flex-shrink-0 border-2 border-white/20"
         >
-          <Flag size={16} className="sm:hidden" />
-          <Flag size={20} className="hidden sm:block" />
+          <Flag size={24} />
         </Button>
         
         {/* Next User Button */}
         <Button
           onClick={onNextUser}
           size="lg"
-          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 sm:px-6 sm:py-3 rounded-full shadow-lg transition-all duration-200 flex items-center min-w-0"
+          className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white px-8 py-4 rounded-2xl shadow-2xl transition-all duration-300 transform hover:scale-105 flex items-center border-2 border-white/20"
         >
-          <SkipForward size={16} className="mr-1 sm:mr-2 flex-shrink-0" />
-          <span className="font-medium text-sm sm:text-base truncate">다음 사용자</span>
+          <SkipForward size={24} className="mr-3 flex-shrink-0" />
+          <span className="font-bold text-lg whitespace-nowrap">다음 사용자</span>
         </Button>
       </div>
       
