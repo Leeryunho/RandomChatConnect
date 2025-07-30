@@ -164,6 +164,25 @@ export default function Home() {
     setAppState('gender-selection');
   }, [currentPeerId, sendMessage]);
 
+  const handleReportUser = useCallback(() => {
+    if (currentPeerId) {
+      // Send report message to server
+      sendMessage({
+        type: 'report_user',
+        data: { 
+          reportedUserId: currentPeerId,
+          reporterUserId: userId 
+        }
+      });
+      
+      // Show confirmation
+      alert('사용자를 신고했습니다. 검토 후 적절한 조치를 취하겠습니다.');
+      
+      // Disconnect and move to next user
+      handleNextUser();
+    }
+  }, [currentPeerId, sendMessage, userId, handleNextUser]);
+
   const handlePeerDisconnect = useCallback(() => {
     webrtc.disconnect();
     setCurrentPeerId(null);
@@ -218,6 +237,8 @@ export default function Home() {
         isMatched={appState === 'chatting'}
         connectionStatus={connectionStatus}
         onCancelMatching={handleCancelMatching}
+        onNextUser={handleNextUser}
+        onReportUser={handleReportUser}
       />
 
       {/* Bottom Control Panel */}

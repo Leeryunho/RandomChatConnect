@@ -76,6 +76,14 @@ export const wsMessageSchema = z.discriminatedUnion("type", [
       targetUserId: z.string(),
     }),
   }),
+  z.object({
+    type: z.literal("report_user"),
+    data: z.object({
+      reportedUserId: z.string(),
+      reporterUserId: z.string(),
+      reason: z.string().optional(),
+    }),
+  }),
 ]);
 
 export type WSMessage = z.infer<typeof wsMessageSchema>;

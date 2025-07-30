@@ -1,7 +1,7 @@
 import { useRef, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { ArrowLeftRight, Loader2 } from 'lucide-react';
+import { ArrowLeftRight, Loader2, SkipForward, Flag } from 'lucide-react';
 
 interface VideoChatProps {
   localStream: MediaStream | null;
@@ -10,6 +10,8 @@ interface VideoChatProps {
   isMatched: boolean;
   connectionStatus: 'connected' | 'connecting' | 'disconnected';
   onCancelMatching: () => void;
+  onNextUser: () => void;
+  onReportUser: () => void;
 }
 
 export function VideoChat({
@@ -19,6 +21,8 @@ export function VideoChat({
   isMatched,
   connectionStatus,
   onCancelMatching,
+  onNextUser,
+  onReportUser,
 }: VideoChatProps) {
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const localVideoSmallRef = useRef<HTMLVideoElement>(null);
@@ -144,6 +148,49 @@ export function VideoChat({
           </div>
         </Card>
       </div>
+      
+      {/* Chat Control Buttons - Fixed at bottom */}
+      <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 flex items-center space-x-4">
+        {/* Report User Button */}
+        <Button
+          onClick={onReportUser}
+          size="lg"
+          className="bg-orange-600 hover:bg-orange-700 text-white w-14 h-14 rounded-full shadow-lg transition-all duration-200"
+        >
+          <Flag size={20} />
+        </Button>
+        
+        {/* Next User Button */}
+        <Button
+          onClick={onNextUser}
+          size="lg"
+          className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-full shadow-lg transition-all duration-200"
+        >
+          <SkipForward size={20} className="mr-2" />
+          <span className="font-medium">다음 사용자</span>
+        </Button>
+      </div>
+      
+      {/* Connection Status Overlay */}
+      {connectionStatus === 'connecting' && (
+        <div className="absolute inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center">
+          <div className="text-center">
+            <Loader2 className="animate-spin w-12 h-12 text-primary mx-auto mb-4" />
+            <p className="text-white text-lg font-medium">연결 중...</p>
+          </div>
+        </div>
+      )}
+      
+      {connectionStatus === 'disconnected' && remoteStream && (
+        <div className="absolute inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center">
+          <div className="text-center">
+            <p className="text-white text-lg font-medium mb-4">연결이 끊어졌습니다</p>
+            <Button onClick={onCancelMatching} variant="secondary">
+              새로운 매칭 시작
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

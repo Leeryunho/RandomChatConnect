@@ -4,6 +4,13 @@
 
 This is a full-stack video chat application built with React, Express, and WebRTC. The application enables users to connect with strangers for video chats with gender-based matching preferences. It features a modern frontend using shadcn/ui components and a WebSocket-powered backend for real-time communication.
 
+**Latest Updates (January 30, 2025):**
+- ✅ WebSocket 연결 안정화 완료 - 싱글톤 패턴 적용으로 중복 연결 문제 해결
+- ✅ 매칭된 화면에서 내 얼굴과 상대방 얼굴 동시 표시하는 비디오 채팅 UI 완성
+- ✅ 넘기기 버튼(다음 사용자) 및 신고 버튼 기능 구현
+- ✅ 신고 기능 서버 연동 및 로깅 시스템 추가
+- ✅ React StrictMode 제거로 개발 환경에서의 중복 실행 방지
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
@@ -35,9 +42,10 @@ The application follows a monorepo structure with separate client and server dir
 - **Migrations**: Managed through Drizzle Kit with output to `./migrations`
 
 ### WebSocket Communication
-- **Message Types**: Structured message schema for join queue, WebRTC signaling, and chat events
-- **Connection Management**: Socket ID mapping and user session tracking
+- **Message Types**: Structured message schema for join queue, WebRTC signaling, chat events, and user reporting
+- **Connection Management**: Singleton WebSocket manager preventing duplicate connections
 - **Matching Logic**: Queue-based matching system with gender preferences
+- **Stability**: Automatic reconnection with exponential backoff and connection state management
 
 ### WebRTC Implementation
 - **Video/Audio Streams**: Custom hook for managing local and remote media streams
@@ -48,8 +56,9 @@ The application follows a monorepo structure with separate client and server dir
 ### UI Components
 - **Safety Modal**: User agreement and safety guidelines
 - **Gender Selection**: Interface for setting matching preferences
-- **Video Chat**: Main video interface with local and remote streams
+- **Video Chat**: Main video interface with local and remote streams displayed simultaneously
 - **Video Controls**: Media control buttons and chat management
+- **Chat Actions**: Next user button for skipping matches and report button for user safety
 
 ## Data Flow
 
