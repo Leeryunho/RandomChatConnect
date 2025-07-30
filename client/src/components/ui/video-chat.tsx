@@ -157,27 +157,25 @@ export function VideoChat({
         </div>
       </div>
       
-      {/* Chat Control Buttons - Responsive Design */}
-      <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex items-center justify-center space-x-3 px-4">
+      {/* Chat Control Buttons - Compact */}
+      <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex items-center justify-center space-x-2 px-4">
         {/* Report User Button */}
         <Button
           onClick={onReportUser}
-          size="lg"
-          className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white w-12 h-12 sm:w-14 sm:h-14 rounded-xl shadow-lg transition-all duration-200 transform hover:scale-105 flex-shrink-0 border border-white/20"
+          size="sm"
+          className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white w-9 h-9 rounded-lg shadow-md transition-all hover:scale-105 flex-shrink-0"
         >
-          <Flag size={18} className="sm:hidden" />
-          <Flag size={20} className="hidden sm:block" />
+          <Flag size={16} />
         </Button>
         
         {/* Next User Button */}
         <Button
           onClick={onNextUser}
-          size="lg"
-          className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white px-4 py-3 sm:px-6 sm:py-3 rounded-xl shadow-lg transition-all duration-200 transform hover:scale-105 flex items-center border border-white/20"
+          size="sm"
+          className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white px-3 py-2 rounded-lg shadow-md transition-all hover:scale-105 flex items-center"
         >
-          <SkipForward size={18} className="mr-2 flex-shrink-0 sm:hidden" />
-          <SkipForward size={20} className="mr-2 flex-shrink-0 hidden sm:block" />
-          <span className="font-semibold text-sm sm:text-base whitespace-nowrap">다음 사용자</span>
+          <SkipForward size={16} className="mr-1 flex-shrink-0" />
+          <span className="font-medium text-sm whitespace-nowrap">다음</span>
         </Button>
       </div>
       

@@ -45,7 +45,7 @@ export function SafetyModal({ onAccept }: SafetyModalProps) {
         
         <Button 
           onClick={handleAccept}
-          className="w-full h-12 sm:h-14 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white py-3 px-6 rounded-xl font-bold text-base sm:text-lg transition-all duration-200 transform hover:scale-105 shadow-lg border border-white/20"
+          className="w-full h-10 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white py-2 px-4 rounded-lg font-semibold text-sm transition-all hover:scale-105 shadow-md"
         >
           동의하고 시작하기
         </Button>
