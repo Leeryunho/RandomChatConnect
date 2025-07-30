@@ -160,6 +160,16 @@ export function useWebRTC(): UseWebRTCReturn {
       if (videoTrack) {
         videoTrack.enabled = !videoTrack.enabled;
         setIsLocalVideoEnabled(videoTrack.enabled);
+        console.log('Video track toggled:', videoTrack.enabled);
+        
+        // Force refresh of video elements
+        const videoElements = document.querySelectorAll('video');
+        videoElements.forEach(video => {
+          if (video.srcObject === localStream) {
+            video.load();
+            video.play().catch(e => console.log('Video reload failed:', e));
+          }
+        });
       }
     }
   }, [localStream]);

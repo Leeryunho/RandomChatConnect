@@ -1,7 +1,7 @@
 import { useRef, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { ArrowLeftRight, Loader2, SkipForward, Flag } from 'lucide-react';
+import { ArrowLeftRight, Loader2, SkipForward, Flag, VideoOff } from 'lucide-react';
 
 interface VideoChatProps {
   localStream: MediaStream | null;
@@ -29,36 +29,69 @@ export function VideoChat({
   const remoteVideoRef = useRef<HTMLVideoElement>(null);
   const [isMirrored, setIsMirrored] = useState(true);
 
-  // Set up video streams
+  // Enhanced video stream setup with retry mechanism
   useEffect(() => {
     console.log('Local stream changed:', localStream);
     
-    if (localStream && localVideoRef.current) {
-      localVideoRef.current.srcObject = localStream;
-      console.log('Local video ref set with stream');
-    }
-    if (localStream && localVideoSmallRef.current) {
-      localVideoSmallRef.current.srcObject = localStream;
-      console.log('Local video small ref set with stream');
-    }
+    const setupVideoStream = async () => {
+      if (localStream) {
+        // Setup main video ref
+        if (localVideoRef.current) {
+          localVideoRef.current.srcObject = localStream;
+          console.log('Local video ref set with stream');
+          
+          try {
+            await localVideoRef.current.play();
+            console.log('Local video playing successfully');
+          } catch (e) {
+            console.log('Auto-play failed for local video:', e);
+          }
+        }
+        
+        // Setup small video ref for matched state
+        if (localVideoSmallRef.current) {
+          localVideoSmallRef.current.srcObject = localStream;
+          console.log('Local video small ref set with stream');
+          
+          try {
+            await localVideoSmallRef.current.play();
+            console.log('Local video small playing successfully');
+          } catch (e) {
+            console.log('Auto-play failed for local video small:', e);
+          }
+        }
+        
+        // Additional retry mechanism
+        setTimeout(() => {
+          if (localVideoRef.current && localVideoRef.current.paused) {
+            localVideoRef.current.play().catch(e => console.log('Retry: Auto-play failed for local video:', e));
+          }
+          if (localVideoSmallRef.current && localVideoSmallRef.current.paused) {
+            localVideoSmallRef.current.play().catch(e => console.log('Retry: Auto-play failed for local video small:', e));
+          }
+        }, 500);
+      }
+    };
     
-    // Force video elements to play if they're not playing
-    if (localStream) {
-      setTimeout(() => {
-        if (localVideoRef.current && localVideoRef.current.paused) {
-          localVideoRef.current.play().catch(e => console.log('Auto-play failed for local video:', e));
-        }
-        if (localVideoSmallRef.current && localVideoSmallRef.current.paused) {
-          localVideoSmallRef.current.play().catch(e => console.log('Auto-play failed for local video small:', e));
-        }
-      }, 100);
-    }
-  }, [localStream]);
+    setupVideoStream();
+  }, [localStream, isMatched]);
 
   useEffect(() => {
-    if (remoteStream && remoteVideoRef.current) {
-      remoteVideoRef.current.srcObject = remoteStream;
-    }
+    const setupRemoteStream = async () => {
+      if (remoteStream && remoteVideoRef.current) {
+        remoteVideoRef.current.srcObject = remoteStream;
+        console.log('Remote video ref set with stream');
+        
+        try {
+          await remoteVideoRef.current.play();
+          console.log('Remote video playing successfully');
+        } catch (e) {
+          console.log('Auto-play failed for remote video:', e);
+        }
+      }
+    };
+    
+    setupRemoteStream();
   }, [remoteStream]);
 
   const toggleMirror = () => {
@@ -144,7 +177,7 @@ export function VideoChat({
               </span>
             </div>
 
-            {/* Local User Video - Extremely Small Picture in Picture */}
+            {/* Local User Video - Small Picture in Picture with fallback */}
             <div className="absolute top-1 left-1 w-12 h-16">
               <Card className="relative w-full h-full bg-black/60 backdrop-blur-lg border border-white/30 overflow-hidden rounded-sm shadow-md">
                 <video
@@ -154,6 +187,13 @@ export function VideoChat({
                   muted
                   playsInline
                 />
+                
+                {/* Fallback when no local stream */}
+                {!localStream && (
+                  <div className="absolute inset-0 bg-gray-800 rounded-sm flex items-center justify-center">
+                    <VideoOff className="text-gray-400" size={8} />
+                  </div>
+                )}
                 
                 {/* Mirror Toggle Button - Micro */}
                 <Button
