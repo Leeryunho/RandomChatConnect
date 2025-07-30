@@ -22,6 +22,7 @@ export interface IStorage {
 export class MemStorage implements IStorage {
   private users: Map<number, User>;
   private chatSessions: Map<number, ChatSession>;
+  private queue: QueueUser[];
   private matchingQueue: Map<string, QueueUser>;
   private activeConnections: Map<string, ActiveConnection>;
   currentUserId: number;
@@ -30,6 +31,7 @@ export class MemStorage implements IStorage {
   constructor() {
     this.users = new Map();
     this.chatSessions = new Map();
+    this.queue = [];
     this.matchingQueue = new Map();
     this.activeConnections = new Map();
     this.currentUserId = 1;
@@ -75,15 +77,19 @@ export class MemStorage implements IStorage {
   }
 
   addToQueue(user: QueueUser): void {
+    this.queue.push(user);
     this.matchingQueue.set(user.userId, user);
   }
 
   removeFromQueue(userId: string): void {
+    this.queue = this.queue.filter(user => user.userId !== userId);
     this.matchingQueue.delete(userId);
   }
 
   findMatch(user: QueueUser): QueueUser | null {
-    for (const queueUser of this.matchingQueue.values()) {
+    const queueUsers = Array.from(this.matchingQueue.values());
+    
+    for (const queueUser of queueUsers) {
       if (queueUser.userId === user.userId) continue;
       
       // Check if genders match
