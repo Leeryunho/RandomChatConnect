@@ -41,6 +41,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             userSockets.set(userId, socketId);
             onlineUsers.add(userId);
             
+            console.log(`User ${userId} joined. Online: ${onlineUsers.size}`);
+            
             // Remove user from any existing queue entry or active connection
             storage.removeFromQueue(userId);
             storage.removeActiveConnection(userId);
