@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
-import { useWebSocket } from '@/hooks/use-websocket';
+import { useWebSocket } from '@/hooks/use-websocket-singleton';
 import { useWebRTC } from '@/hooks/use-webrtc';
 import { SafetyModal } from '@/components/ui/safety-modal';
 import { GenderSelection } from '@/components/ui/gender-selection';
