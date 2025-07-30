@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Shield, Check } from 'lucide-react';
 
@@ -18,6 +18,8 @@ export function SafetyModal({ onAccept }: SafetyModalProps) {
   return (
     <Dialog open={isOpen} onOpenChange={() => {}}>
       <DialogContent className="sm:max-w-md bg-white border-0 p-8">
+        <DialogTitle className="sr-only">안전한 채팅을 위한 안내</DialogTitle>
+        <DialogDescription className="sr-only">화상 채팅 이용 시 안전 수칙과 주의사항</DialogDescription>
         <div className="text-center mb-6">
           <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
             <Shield className="text-white text-2xl" size={32} />

@@ -33,22 +33,22 @@ export function VideoControls({
 }: VideoControlsProps) {
   return (
     <div className="max-w-2xl mx-auto">
-      <Card className="bg-black/30 backdrop-blur-md border-white/10 p-4">
-        <div className="flex items-center justify-center space-x-4">
+      <Card className="bg-black/30 backdrop-blur-md border-white/10 p-3 sm:p-4">
+        <div className="flex items-center justify-center space-x-2 sm:space-x-4">
           {/* Audio Toggle */}
           <Button
             onClick={onToggleAudio}
             size="lg"
-            className={`w-14 h-14 rounded-full transition-colors ${
+            className={`w-10 h-10 sm:w-14 sm:h-14 rounded-full transition-colors ${
               isAudioEnabled 
                 ? 'bg-gray-600 hover:bg-gray-700' 
                 : 'bg-red-500 hover:bg-red-600'
             }`}
           >
             {isAudioEnabled ? (
-              <Mic className="text-white" size={20} />
+              <Mic className="text-white" size={16} />
             ) : (
-              <MicOff className="text-white" size={20} />
+              <MicOff className="text-white" size={16} />
             )}
           </Button>
           
@@ -56,16 +56,16 @@ export function VideoControls({
           <Button
             onClick={onToggleVideo}
             size="lg"
-            className={`w-14 h-14 rounded-full transition-colors ${
+            className={`w-10 h-10 sm:w-14 sm:h-14 rounded-full transition-colors ${
               isVideoEnabled 
                 ? 'bg-gray-600 hover:bg-gray-700' 
                 : 'bg-red-500 hover:bg-red-600'
             }`}
           >
             {isVideoEnabled ? (
-              <Video className="text-white" size={20} />
+              <Video className="text-white" size={16} />
             ) : (
-              <VideoOff className="text-white" size={20} />
+              <VideoOff className="text-white" size={16} />
             )}
           </Button>
           
@@ -73,13 +73,13 @@ export function VideoControls({
           <Button
             onClick={onToggleScreenShare}
             size="lg"
-            className={`w-14 h-14 rounded-full transition-colors ${
+            className={`w-10 h-10 sm:w-14 sm:h-14 rounded-full transition-colors ${
               isScreenSharing 
                 ? 'bg-green-500 hover:bg-green-600' 
                 : 'bg-gray-600 hover:bg-gray-700'
             }`}
           >
-            <Monitor className="text-white" size={20} />
+            <Monitor className="text-white" size={16} />
           </Button>
           
           {/* Next User */}

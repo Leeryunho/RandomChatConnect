@@ -198,31 +198,31 @@ export default function Home() {
       )}
 
       {/* Header */}
-      <header className="relative z-20 p-4 flex justify-between items-center">
-        <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 bg-gradient-to-r from-primary to-purple-600 rounded-full flex items-center justify-center">
-            <Video className="text-white" size={20} />
+      <header className="relative z-20 p-3 sm:p-4 flex justify-between items-center">
+        <div className="flex items-center space-x-2 sm:space-x-3">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-r from-primary to-purple-600 rounded-full flex items-center justify-center">
+            <Video className="text-white" size={16} />
           </div>
-          <h1 className="text-white text-xl font-bold">RandomChat</h1>
+          <h1 className="text-white text-lg sm:text-xl font-bold">RandomChat</h1>
         </div>
         
         {/* Connection Status */}
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center space-x-1 sm:space-x-3">
           {/* Online Users Count */}
           {isConnected && onlineCount > 0 && (
-            <div className="bg-black/20 backdrop-blur-sm rounded-full px-4 py-2">
-              <span className="text-white text-sm font-medium">
+            <div className="hidden sm:block bg-black/20 backdrop-blur-sm rounded-full px-3 sm:px-4 py-1 sm:py-2">
+              <span className="text-white text-xs sm:text-sm font-medium">
                 온라인: {onlineCount}명
               </span>
             </div>
           )}
           
           {/* Connection Status */}
-          <div className="flex items-center space-x-2 bg-black/20 backdrop-blur-sm rounded-full px-4 py-2">
-            <div className={`w-3 h-3 rounded-full ${
+          <div className="flex items-center space-x-1 sm:space-x-2 bg-black/20 backdrop-blur-sm rounded-full px-2 sm:px-4 py-1 sm:py-2">
+            <div className={`w-2 h-2 sm:w-3 sm:h-3 rounded-full ${
               isConnected ? 'bg-green-500 animate-pulse' : 'bg-red-500'
             }`} />
-            <span className="text-white text-sm font-medium">
+            <span className="text-white text-xs sm:text-sm font-medium">
               {isConnected ? '연결됨' : '연결 중...'}
             </span>
           </div>
@@ -242,7 +242,7 @@ export default function Home() {
       />
 
       {/* Bottom Control Panel */}
-      <footer className="relative z-20 p-6">
+      <footer className="relative z-20 p-3 sm:p-6">
         {appState === 'gender-selection' && (
           <GenderSelection 
             onStartMatching={handleStartMatching}
