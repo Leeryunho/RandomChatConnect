@@ -45,11 +45,11 @@ export function GenderSelection({ onStartMatching, onlineCount = 0, queueSize = 
         </div>
       )}
       
-      <Card className="bg-black/30 backdrop-blur-md border-white/10 p-6">
+      <Card className="bg-black/30 backdrop-blur-md border-white/10 p-4 sm:p-6">
         {/* My Gender Selection */}
-        <div className="mb-6">
-          <h3 className="text-white text-lg font-semibold mb-3">내 성별</h3>
-          <div className="flex space-x-4">
+        <div className="mb-4 sm:mb-6">
+          <h3 className="text-white text-base sm:text-lg font-semibold mb-3">내 성별</h3>
+          <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4">
             <Button
               onClick={() => setMyGender('male')}
               variant={myGender === 'male' ? 'default' : 'outline'}
@@ -78,9 +78,9 @@ export function GenderSelection({ onStartMatching, onlineCount = 0, queueSize = 
         </div>
         
         {/* Target Gender Selection */}
-        <div className="mb-6">
-          <h3 className="text-white text-lg font-semibold mb-3">만나고 싶은 상대</h3>
-          <div className="flex space-x-3">
+        <div className="mb-4 sm:mb-6">
+          <h3 className="text-white text-base sm:text-lg font-semibold mb-3">만나고 싶은 상대</h3>
+          <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3">
             <Button
               onClick={() => setTargetGender('male')}
               variant={targetGender === 'male' ? 'default' : 'outline'}
