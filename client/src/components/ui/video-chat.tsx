@@ -148,13 +148,12 @@ export function VideoChat({
   }
 
   return (
-    <div className="flex-1 relative flex items-center justify-center p-4">
-      {/* Matched Video Layout - Mobile Optimized */}
-      <div className="w-full h-full flex flex-col">
-        {/* Main Video Area */}
+    <div className="flex-1 relative flex items-center justify-center p-1">
+      {/* Matched Video Layout - Split Screen */}
+      <div className="w-full h-full flex flex-col space-y-1">
+        {/* Remote User Video - Top Half */}
         <div className="flex-1 relative">
-          {/* Remote User Video - Main - Ultra Compact */}
-          <Card className="relative w-full h-full bg-gradient-to-br from-black/40 to-black/60 backdrop-blur-lg border border-white/20 overflow-hidden rounded-2xl shadow-lg">
+          <Card className="relative w-full h-full bg-gradient-to-br from-black/40 to-black/60 backdrop-blur-lg border border-white/20 overflow-hidden rounded-lg shadow-lg">
             <video
               ref={remoteVideoRef}
               className="w-full h-full object-cover"
@@ -168,7 +167,7 @@ export function VideoChat({
             </div>
             
             {/* Connection Quality Indicator - Micro */}
-            <div className="absolute top-1 right-14 flex items-center space-x-0.5 bg-black/60 backdrop-blur-lg rounded-sm px-1 py-0.5 border border-white/20">
+            <div className="absolute top-1 right-1 flex items-center space-x-0.5 bg-black/60 backdrop-blur-lg rounded-sm px-1 py-0.5 border border-white/20">
               <div className={`w-1 h-1 rounded-full ${connectionStatus === 'connected' ? 'bg-green-400 animate-pulse' : 'bg-red-400'}`}></div>
               <div className={`w-1 h-1 rounded-full ${connectionStatus === 'connected' ? 'bg-green-400' : 'bg-gray-400'}`}></div>
               <div className="w-1 h-1 bg-gray-400 rounded-full"></div>
@@ -176,45 +175,45 @@ export function VideoChat({
                 {connectionStatus === 'connected' ? '연결' : '연결중'}
               </span>
             </div>
+          </Card>
+        </div>
 
-            {/* Local User Video - Small Picture in Picture with fallback */}
-            <div className="absolute top-1 left-1 w-12 h-16">
-              <Card className="relative w-full h-full bg-black/60 backdrop-blur-lg border border-white/30 overflow-hidden rounded-sm shadow-md">
-                <video
-                  ref={localVideoSmallRef}
-                  className={`w-full h-full object-cover ${isMirrored ? 'scale-x-[-1]' : ''}`}
-                  autoPlay
-                  muted
-                  playsInline
-                />
-                
-                {/* Fallback when no local stream */}
-                {!localStream && (
-                  <div className="absolute inset-0 bg-gray-800 rounded-sm flex items-center justify-center">
-                    <VideoOff className="text-gray-400" size={8} />
-                  </div>
-                )}
-                
-                {/* Mirror Toggle Button - Micro */}
-                <Button
-                  onClick={toggleMirror}
-                  size="sm"
-                  className="absolute top-0 right-0 w-3 h-3 bg-black/70 backdrop-blur-sm rounded-sm hover:bg-black/90 transition-all p-0 border border-white/20"
-                >
-                  <ArrowLeftRight className="text-white" size={6} />
-                </Button>
-                
-                <div className="absolute bottom-0 left-0 bg-gradient-to-r from-black/80 to-black/60 backdrop-blur-sm rounded-sm px-0.5">
-                  <span className="text-white text-xs font-semibold">나</span>
-                </div>
-              </Card>
+        {/* Local User Video - Bottom Half - Same Size */}
+        <div className="flex-1 relative">
+          <Card className="relative w-full h-full bg-black/60 backdrop-blur-lg border border-white/30 overflow-hidden rounded-lg shadow-md">
+            <video
+              ref={localVideoSmallRef}
+              className={`w-full h-full object-cover ${isMirrored ? 'scale-x-[-1]' : ''}`}
+              autoPlay
+              muted
+              playsInline
+            />
+            
+            {/* Fallback when no local stream */}
+            {!localStream && (
+              <div className="absolute inset-0 bg-gray-800 rounded-lg flex items-center justify-center">
+                <VideoOff className="text-gray-400" size={24} />
+              </div>
+            )}
+            
+            {/* Mirror Toggle Button - Visible */}
+            <Button
+              onClick={toggleMirror}
+              size="sm"
+              className="absolute top-1 right-1 w-6 h-6 bg-black/70 backdrop-blur-sm rounded-sm hover:bg-black/90 transition-all p-0 border border-white/20"
+            >
+              <ArrowLeftRight className="text-white" size={12} />
+            </Button>
+            
+            <div className="absolute bottom-1 left-1 bg-gradient-to-r from-black/80 to-black/60 backdrop-blur-lg rounded-sm px-1 py-0.5 border border-white/20">
+              <span className="text-white text-xs font-bold">나</span>
             </div>
           </Card>
         </div>
       </div>
       
       {/* Chat Control Buttons - Enhanced Visibility */}
-      <div className="absolute bottom-1 left-1/2 transform -translate-x-1/2 flex items-center justify-center space-x-2 px-3">
+      <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 flex items-center justify-center space-x-2 px-3">
         {/* Report User Button - More Visible */}
         <Button
           onClick={onReportUser}
