@@ -5,11 +5,20 @@ import { SafetyModal } from '@/components/ui/safety-modal';
 import { GenderSelection } from '@/components/ui/gender-selection';
 import { VideoChat } from '@/components/ui/video-chat';
 import { VideoControls } from '@/components/ui/video-controls';
+import { ChatScreen } from '@/components/ui/chat-screen';
 import { Video, Wifi } from 'lucide-react';
 import { nanoid } from 'nanoid';
 
-type AppState = 'safety' | 'gender-selection' | 'matching' | 'chatting';
+type AppState = 'safety' | 'gender-selection' | 'matching' | 'chatting' | 'chat-screen';
 type ConnectionStatus = 'connected' | 'connecting' | 'disconnected';
+
+interface ChatMessage {
+  id: string;
+  message: string;
+  timestamp: Date;
+  isOwn: boolean;
+  sender: 'me' | 'peer';
+}
 
 export default function Home() {
   const [appState, setAppState] = useState<AppState>('safety');
@@ -17,6 +26,7 @@ export default function Home() {
   const [currentPeerId, setCurrentPeerId] = useState<string | null>(null);
   const [userId] = useState(() => nanoid());
   const [isInitiator, setIsInitiator] = useState(false);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
 
   const webrtc = useWebRTC();
 
@@ -97,6 +107,18 @@ export default function Home() {
       case 'peer_disconnected':
         console.log('Peer disconnected');
         handlePeerDisconnect();
+        break;
+
+      case 'chat_message':
+        console.log('Received chat message:', data.data);
+        const newMessage: ChatMessage = {
+          id: nanoid(),
+          message: data.data.message,
+          timestamp: new Date(),
+          isOwn: false,
+          sender: 'peer'
+        };
+        setChatMessages(prev => [...prev, newMessage]);
         break;
 
       case 'online_count_update':
@@ -205,7 +227,36 @@ export default function Home() {
     setCurrentPeerId(null);
     setConnectionStatus('disconnected');
     setIsInitiator(false);
+    setChatMessages([]);
   }, [webrtc]);
+
+  const handleOpenChat = useCallback(() => {
+    setAppState('chat-screen');
+  }, []);
+
+  const handleCloseChat = useCallback(() => {
+    setAppState('chatting');
+  }, []);
+
+  const handleSendChatMessage = useCallback((message: string) => {
+    if (currentPeerId && sendMessage) {
+      // Send message to peer
+      sendMessage({
+        type: 'chat_message',
+        data: { message, targetUserId: currentPeerId }
+      });
+
+      // Add to local messages
+      const newMessage: ChatMessage = {
+        id: nanoid(),
+        message,
+        timestamp: new Date(),
+        isOwn: true,
+        sender: 'me'
+      };
+      setChatMessages(prev => [...prev, newMessage]);
+    }
+  }, [currentPeerId, sendMessage]);
 
   return (
     <div className="relative w-full h-screen flex flex-col bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 overflow-hidden">
@@ -281,9 +332,20 @@ export default function Home() {
             onToggleScreenShare={webrtc.toggleScreenShare}
             onNextUser={handleNextUser}
             onEndCall={handleEndCall}
+            onOpenChat={handleOpenChat}
           />
         )}
       </footer>
+
+      {/* Chat Screen Overlay */}
+      {appState === 'chat-screen' && (
+        <ChatScreen
+          onBack={handleCloseChat}
+          onSendMessage={handleSendChatMessage}
+          messages={chatMessages}
+          isConnected={connectionStatus === 'connected'}
+        />
+      )}
     </div>
   );
 }

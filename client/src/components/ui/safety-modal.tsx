@@ -24,8 +24,9 @@ export function SafetyModal({ onAccept }: SafetyModalProps) {
           <div className="w-12 h-12 bg-gradient-to-br from-red-500 via-orange-500 to-yellow-500 rounded-lg flex items-center justify-center mx-auto mb-3 shadow-lg border border-white">
             <Shield className="text-white" size={24} />
           </div>
-          <h2 className="text-lg font-bold text-gray-900 mb-2">안전한 채팅을 위해</h2>
-          <p className="text-gray-600">전 연령이 이용할 수 있는 건전한 환경입니다</p>
+          <h2 className="text-lg font-bold text-gray-900 mb-2">GLEEBU</h2>
+          <p className="text-gray-600">안전한 랜덤 화상 채팅</p>
+          <p className="text-gray-500 text-xs mt-1">개발자: 이륜호</p>
         </div>
         
         <ul className="text-sm text-gray-700 space-y-2 mb-6">
