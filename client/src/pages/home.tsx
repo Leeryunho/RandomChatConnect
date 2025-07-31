@@ -259,21 +259,21 @@ export default function Home() {
   }, [currentPeerId, sendMessage]);
 
   return (
-    <div className="relative w-full h-screen flex flex-col bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 overflow-hidden">
+    <div className="relative w-full h-screen flex flex-col bg-gray-100 overflow-hidden">
       {/* Safety Modal */}
       {appState === 'safety' && (
         <SafetyModal onAccept={handleSafetyAccept} />
       )}
 
       {/* Header - Ultra Compact */}
-      <header className="relative z-20 p-2 flex justify-between items-center bg-black/20 backdrop-blur-xl border-b border-white/10">
+      <header className="relative z-20 p-2 flex justify-between items-center bg-white border-b border-gray-300">
         <div className="flex items-center space-x-1">
-          <div className="w-7 h-7 bg-gradient-to-br from-blue-500 via-purple-600 to-pink-500 rounded-lg flex items-center justify-center shadow-md border border-white/20">
+          <div className="w-7 h-7 bg-black rounded-lg flex items-center justify-center">
             <Video className="text-white" size={14} />
           </div>
           <div>
-            <h1 className="text-white text-sm font-bold tracking-tight">GLEEBU</h1>
-            <p className="text-gray-300 text-xs">실시간 화상 채팅</p>
+            <h1 className="text-black text-sm font-bold tracking-tight">GLEEBU</h1>
+            <p className="text-gray-600 text-xs">실시간 화상 채팅</p>
           </div>
         </div>
         
@@ -281,19 +281,19 @@ export default function Home() {
         <div className="flex items-center space-x-1">
           {/* Online Users Count */}
           {isConnected && onlineCount > 0 && (
-            <div className="hidden sm:block bg-gradient-to-r from-green-500/20 to-blue-500/20 backdrop-blur-lg rounded-lg px-2 py-0.5 border border-white/20">
-              <span className="text-white text-xs font-medium">
+            <div className="hidden sm:block bg-white border border-gray-300 rounded-lg px-2 py-0.5">
+              <span className="text-black text-xs font-medium">
                 {onlineCount}명
               </span>
             </div>
           )}
           
           {/* Connection Status */}
-          <div className="flex items-center space-x-1 bg-gradient-to-r from-black/40 to-black/20 backdrop-blur-lg rounded-lg px-2 py-0.5 border border-white/20">
+          <div className="flex items-center space-x-1 bg-white border border-gray-300 rounded-lg px-2 py-0.5">
             <div className={`w-1.5 h-1.5 rounded-full ${
               isConnected ? 'bg-green-400 animate-pulse' : 'bg-red-400'
             }`} />
-            <span className="text-white text-xs font-medium">
+            <span className="text-black text-xs font-medium">
               {isConnected ? '연결됨' : '연결중'}
             </span>
           </div>

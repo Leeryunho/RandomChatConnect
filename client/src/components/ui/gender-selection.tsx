@@ -26,17 +26,17 @@ export function GenderSelection({ onStartMatching, onlineCount = 0, queueSize = 
       {/* Stats Display */}
       {onlineCount > 0 && (
         <div className="mb-4 text-center">
-          <div className="inline-flex items-center space-x-4 bg-black/20 backdrop-blur-sm rounded-full px-6 py-3">
+          <div className="inline-flex items-center space-x-4 bg-white border border-gray-300 rounded-full px-6 py-3">
             <div className="flex items-center space-x-2">
               <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-              <span className="text-white text-sm">
+              <span className="text-black text-sm">
                 현재 온라인: <span className="font-semibold">{onlineCount}명</span>
               </span>
             </div>
             {queueSize > 0 && (
               <div className="flex items-center space-x-2">
                 <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
-                <span className="text-white text-sm">
+                <span className="text-black text-sm">
                   대기 중: <span className="font-semibold">{queueSize}명</span>
                 </span>
               </div>
@@ -45,18 +45,18 @@ export function GenderSelection({ onStartMatching, onlineCount = 0, queueSize = 
         </div>
       )}
       
-      <Card className="bg-gradient-to-br from-black/50 to-black/30 backdrop-blur-2xl border border-white/20 p-3 rounded-2xl shadow-lg">
+      <Card className="bg-white border border-gray-300 p-3 rounded-lg shadow-lg">
         {/* My Gender Selection */}
         <div className="mb-3">
-          <h3 className="text-white text-sm font-bold mb-2 text-center">내 성별</h3>
+          <h3 className="text-black text-sm font-bold mb-2 text-center">내 성별</h3>
           <div className="grid grid-cols-2 gap-1">
             <Button
               onClick={() => setMyGender('male')}
               variant={myGender === 'male' ? 'default' : 'outline'}
-              className={`h-8 px-2 rounded-lg font-medium text-xs transition-all hover:scale-105 shadow-md ${
+              className={`h-8 px-2 rounded-lg font-medium text-xs transition-colors ${
                 myGender === 'male'
-                  ? 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white'
-                  : 'bg-gradient-to-r from-blue-500/20 to-blue-600/20 hover:from-blue-500/30 hover:to-blue-600/30 text-white backdrop-blur-lg'
+                  ? 'bg-black hover:bg-gray-800 text-white'
+                  : 'bg-white hover:bg-gray-100 text-black border-gray-300'
               }`}
             >
               <Users className="mr-1" size={12} />
@@ -65,10 +65,10 @@ export function GenderSelection({ onStartMatching, onlineCount = 0, queueSize = 
             <Button
               onClick={() => setMyGender('female')}
               variant={myGender === 'female' ? 'default' : 'outline'}
-              className={`h-8 px-2 rounded-lg font-medium text-xs transition-all hover:scale-105 shadow-md ${
+              className={`h-8 px-2 rounded-lg font-medium text-xs transition-colors ${
                 myGender === 'female'
-                  ? 'bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white'
-                  : 'bg-gradient-to-r from-pink-500/20 to-pink-600/20 hover:from-pink-500/30 hover:to-pink-600/30 text-white backdrop-blur-lg'
+                  ? 'bg-black hover:bg-gray-800 text-white'
+                  : 'bg-white hover:bg-gray-100 text-black border-gray-300'
               }`}
             >
               <Users className="mr-1" size={12} />
@@ -79,15 +79,15 @@ export function GenderSelection({ onStartMatching, onlineCount = 0, queueSize = 
         
         {/* Target Gender Selection */}
         <div className="mb-3">
-          <h3 className="text-white text-sm font-bold mb-2 text-center">만나고 싶은 상대</h3>
+          <h3 className="text-black text-sm font-bold mb-2 text-center">만나고 싶은 상대</h3>
           <div className="grid grid-cols-3 gap-1">
             <Button
               onClick={() => setTargetGender('male')}
               variant={targetGender === 'male' ? 'default' : 'outline'}
-              className={`h-7 px-2 rounded-lg font-medium text-xs transition-all hover:scale-105 shadow-md ${
+              className={`h-7 px-2 rounded-lg font-medium text-xs transition-colors ${
                 targetGender === 'male'
-                  ? 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white'
-                  : 'bg-gradient-to-r from-blue-500/20 to-blue-600/20 hover:from-blue-500/30 hover:to-blue-600/30 text-white backdrop-blur-lg'
+                  ? 'bg-black hover:bg-gray-800 text-white'
+                  : 'bg-white hover:bg-gray-100 text-black border-gray-300'
               }`}
             >
               <Users className="mr-0.5" size={10} />
@@ -96,10 +96,10 @@ export function GenderSelection({ onStartMatching, onlineCount = 0, queueSize = 
             <Button
               onClick={() => setTargetGender('female')}
               variant={targetGender === 'female' ? 'default' : 'outline'}
-              className={`h-7 px-2 rounded-lg font-medium text-xs transition-all hover:scale-105 shadow-md ${
+              className={`h-7 px-2 rounded-lg font-medium text-xs transition-colors ${
                 targetGender === 'female'
-                  ? 'bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white'
-                  : 'bg-gradient-to-r from-pink-500/20 to-pink-600/20 hover:from-pink-500/30 hover:to-pink-600/30 text-white backdrop-blur-lg'
+                  ? 'bg-black hover:bg-gray-800 text-white'
+                  : 'bg-white hover:bg-gray-100 text-black border-gray-300'
               }`}
             >
               <Users className="mr-0.5" size={10} />
@@ -108,13 +108,13 @@ export function GenderSelection({ onStartMatching, onlineCount = 0, queueSize = 
             <Button
               onClick={() => setTargetGender('any')}
               variant={targetGender === 'any' ? 'default' : 'outline'}
-              className={`h-7 px-2 rounded-lg font-medium text-xs transition-all hover:scale-105 shadow-md ${
+              className={`h-7 px-2 rounded-lg font-medium text-xs transition-colors ${
                 targetGender === 'any'
-                  ? 'bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white'
-                  : 'bg-gradient-to-r from-purple-500/20 to-purple-600/20 hover:from-purple-500/30 hover:to-purple-600/30 text-white backdrop-blur-lg'
+                  ? 'bg-black hover:bg-gray-800 text-white'
+                  : 'bg-white hover:bg-gray-100 text-black border-gray-300'
               }`}
             >
-              <Heart className="mr-2" size={20} />
+              <Heart className="mr-0.5" size={10} />
               상관없음
             </Button>
           </div>
@@ -124,10 +124,10 @@ export function GenderSelection({ onStartMatching, onlineCount = 0, queueSize = 
         <Button
           onClick={handleStartMatching}
           disabled={!isStartEnabled}
-          className={`w-full h-8 px-3 rounded-lg font-semibold text-xs transition-all hover:scale-105 shadow-md ${
+          className={`w-full h-8 px-3 rounded-lg font-semibold text-xs transition-colors ${
             isStartEnabled
-              ? 'bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white'
-              : 'bg-gradient-to-r from-gray-600/50 to-gray-700/50 text-gray-400 cursor-not-allowed backdrop-blur-lg'
+              ? 'bg-black hover:bg-gray-800 text-white'
+              : 'bg-gray-300 text-gray-500 cursor-not-allowed'
           }`}
         >
           <Search className="mr-1" size={12} />
