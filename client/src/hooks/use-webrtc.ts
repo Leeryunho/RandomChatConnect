@@ -75,43 +75,115 @@ export function useWebRTC(): UseWebRTCReturn {
 
   const getUserMedia = useCallback(async () => {
     try {
+      // Check if we're in a secure context
+      if (!window.isSecureContext) {
+        console.warn('Not in secure context, media access may be limited');
+      }
+
       // Check if media devices are available
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         throw new Error('미디어 장치가 지원되지 않습니다');
       }
 
-      // Request camera and microphone permissions
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          width: { ideal: 1280 },
-          height: { ideal: 720 },
+      // Enumerate devices first to check availability
+      let videoDevices = [];
+      let audioDevices = [];
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        videoDevices = devices.filter(device => device.kind === 'videoinput');
+        audioDevices = devices.filter(device => device.kind === 'audioinput');
+        
+        console.log('Available video devices:', videoDevices.length);
+        console.log('Available audio devices:', audioDevices.length);
+      } catch (enumError) {
+        console.warn('Device enumeration failed, proceeding with getUserMedia:', enumError);
+      }
+
+      // Start with basic constraints
+      let constraints = {
+        video: videoDevices.length > 0 ? {
+          width: { ideal: 640, max: 1280 },
+          height: { ideal: 480, max: 720 },
           facingMode: 'user'
-        },
-        audio: {
+        } : { width: 320, height: 240 },
+        audio: audioDevices.length > 0 ? {
           echoCancellation: true,
           noiseSuppression: true,
           autoGainControl: true
-        }
-      });
-      
-      console.log('Media stream obtained:', stream);
+        } : true
+      };
+
+      console.log('Requesting media with constraints:', constraints);
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+
+      console.log('Enhanced media stream obtained:', stream);
+      console.log('Video tracks:', stream.getVideoTracks().map(track => ({
+        label: track.label,
+        enabled: track.enabled,
+        readyState: track.readyState
+      })));
+      console.log('Audio tracks:', stream.getAudioTracks().map(track => ({
+        label: track.label,
+        enabled: track.enabled,
+        readyState: track.readyState
+      })));
+
+      const videoTrack = stream.getVideoTracks()[0];
+      if (videoTrack) {
+        setIsLocalVideoEnabled(videoTrack.enabled);
+        console.log('Video track enabled:', videoTrack.enabled);
+      }
+
+      const audioTrack = stream.getAudioTracks()[0];
+      if (audioTrack) {
+        setIsLocalAudioEnabled(audioTrack.enabled);
+        console.log('Audio track enabled:', audioTrack.enabled);
+      }
+
       setLocalStream(stream);
       return stream;
     } catch (error) {
       console.error('Error accessing media devices:', error);
       
-      // Try with basic constraints if detailed ones fail
+      // Try even more basic fallback
       try {
-        const basicStream = await navigator.mediaDevices.getUserMedia({
-          video: true,
-          audio: true,
+        console.log('Trying most basic media access...');
+        const fallbackStream = await navigator.mediaDevices.getUserMedia({
+          video: { width: 320, height: 240 },
+          audio: true
         });
-        console.log('Basic media stream obtained:', basicStream);
-        setLocalStream(basicStream);
-        return basicStream;
-      } catch (basicError) {
-        console.error('Basic media access also failed:', basicError);
-        throw basicError;
+        console.log('Basic fallback media stream obtained');
+        setLocalStream(fallbackStream);
+        return fallbackStream;
+      } catch (fallbackError) {
+        console.error('All video attempts failed, trying audio-only:', fallbackError);
+        
+        // Try audio-only as last resort
+        try {
+          console.log('Trying audio-only...');
+          const audioOnlyStream = await navigator.mediaDevices.getUserMedia({
+            video: false,
+            audio: true
+          });
+          console.log('Audio-only stream obtained');
+          setLocalStream(audioOnlyStream);
+          return audioOnlyStream;
+        } catch (audioError) {
+          console.error('Audio-only also failed:', audioError);
+          
+          // Create a more informative error with permission hint
+          let errorMessage = '카메라나 마이크에 접근할 수 없습니다. ';
+          if (error.name === 'NotAllowedError') {
+            errorMessage += '브라우저에서 권한을 허용해주세요.';
+          } else if (error.name === 'NotFoundError') {
+            errorMessage += '카메라나 마이크가 연결되어 있는지 확인해주세요.';
+          } else {
+            errorMessage += '브라우저를 새로고침하거나 HTTPS 연결을 확인해주세요.';
+          }
+          
+          const basicError = new Error(errorMessage);
+          throw basicError;
+        }
       }
     }
   }, []);

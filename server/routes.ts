@@ -211,6 +211,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
             
             break;
           }
+
+          case 'chat_message': {
+            const { message, targetUserId } = validatedMessage.data;
+            const targetSocketId = userSockets.get(targetUserId);
+            const targetSocket = targetSocketId ? connections.get(targetSocketId) : null;
+            
+            if (targetSocket && targetSocket.readyState === WebSocket.OPEN) {
+              targetSocket.send(JSON.stringify({
+                type: 'chat_message',
+                data: { message, fromUserId: getUserIdBySocket(socketId) }
+              }));
+            }
+            break;
+          }
         }
       } catch (error) {
         console.error('WebSocket message error:', error);

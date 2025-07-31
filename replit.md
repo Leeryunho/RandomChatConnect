@@ -13,6 +13,9 @@ This is a full-stack video chat application built with React, Express, and WebRT
 - ✅ 모든 UI 요소 초소형으로 압축하여 모든 휴대폰 화면에 완전히 맞도록 최적화 완료
 - ✅ GLEEBU 브랜드 적용 및 OG 이미지 설정 완료 - 소셜 미디어 공유 최적화
 - ✅ 스마트폰 최적화: 비디오 화면 크기 조정 및 버튼 가시성 개선 - 모든 UI 요소 완전 표시
+- ✅ 채팅 기능 구현: 실시간 텍스트 메시지 주고받기 및 채팅 화면 전환 기능 완성
+- ✅ 개발자 정보 추가: 안전 모달에 "개발자: 이륜호" 표시 완료
+- ✅ WebRTC 연결 속도 최적화: 500ms → 200ms로 단축 및 10초 타임아웃 추가
 
 ## User Preferences
 
