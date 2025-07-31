@@ -236,10 +236,11 @@ export function VideoChat({
       
       {/* Connection Status Overlay */}
       {connectionStatus === 'connecting' && (
-        <div className="absolute inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center">
-          <div className="text-center">
-            <Loader2 className="animate-spin w-12 h-12 text-primary mx-auto mb-4" />
-            <p className="text-white text-lg font-medium">연결 중...</p>
+        <div className="absolute inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50">
+          <div className="text-center bg-black/60 p-4 rounded-lg border border-white/20">
+            <Loader2 className="animate-spin w-8 h-8 text-blue-400 mx-auto mb-3" />
+            <p className="text-white text-sm font-medium mb-1">연결 중...</p>
+            <p className="text-gray-300 text-xs">잠시만 기다려주세요</p>
           </div>
         </div>
       )}
