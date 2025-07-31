@@ -148,11 +148,11 @@ export function VideoChat({
   }
 
   return (
-    <div className="flex-1 relative flex items-center justify-center p-1">
-      {/* Matched Video Layout - Split Screen */}
-      <div className="w-full h-full flex flex-col space-y-1">
-        {/* Remote User Video - Top Half */}
-        <div className="flex-1 relative">
+    <div className="flex-1 relative flex flex-col p-1 h-full max-h-screen overflow-hidden">
+      {/* Matched Video Layout - Compact for Mobile */}
+      <div className="flex-1 flex flex-col space-y-1 min-h-0 pb-14">
+        {/* Remote User Video - Top Half - Mobile Optimized */}
+        <div className="flex-1 relative min-h-0 max-h-[45vh]">
           <Card className="relative w-full h-full bg-gradient-to-br from-black/40 to-black/60 backdrop-blur-lg border border-white/20 overflow-hidden rounded-lg shadow-lg">
             <video
               ref={remoteVideoRef}
@@ -178,8 +178,8 @@ export function VideoChat({
           </Card>
         </div>
 
-        {/* Local User Video - Bottom Half - Same Size */}
-        <div className="flex-1 relative">
+        {/* Local User Video - Bottom Half - Mobile Optimized */}
+        <div className="flex-1 relative min-h-0 max-h-[40vh]">
           <Card className="relative w-full h-full bg-black/60 backdrop-blur-lg border border-white/30 overflow-hidden rounded-lg shadow-md">
             <video
               ref={localVideoSmallRef}
@@ -192,17 +192,17 @@ export function VideoChat({
             {/* Fallback when no local stream */}
             {!localStream && (
               <div className="absolute inset-0 bg-gray-800 rounded-lg flex items-center justify-center">
-                <VideoOff className="text-gray-400" size={24} />
+                <VideoOff className="text-gray-400" size={20} />
               </div>
             )}
             
-            {/* Mirror Toggle Button - Visible */}
+            {/* Mirror Toggle Button - Compact */}
             <Button
               onClick={toggleMirror}
               size="sm"
-              className="absolute top-1 right-1 w-6 h-6 bg-black/70 backdrop-blur-sm rounded-sm hover:bg-black/90 transition-all p-0 border border-white/20"
+              className="absolute top-1 right-1 w-5 h-5 bg-black/70 backdrop-blur-sm rounded-sm hover:bg-black/90 transition-all p-0 border border-white/20"
             >
-              <ArrowLeftRight className="text-white" size={12} />
+              <ArrowLeftRight className="text-white" size={10} />
             </Button>
             
             <div className="absolute bottom-1 left-1 bg-gradient-to-r from-black/80 to-black/60 backdrop-blur-lg rounded-sm px-1 py-0.5 border border-white/20">
@@ -212,25 +212,25 @@ export function VideoChat({
         </div>
       </div>
       
-      {/* Chat Control Buttons - Enhanced Visibility */}
-      <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 flex items-center justify-center space-x-2 px-3">
-        {/* Report User Button - More Visible */}
+      {/* Chat Control Buttons - Fixed at Bottom - Mobile Friendly */}
+      <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 flex items-center justify-center space-x-2 z-10">
+        {/* Report User Button - Compact but Visible */}
         <Button
           onClick={onReportUser}
           size="sm"
-          className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white w-10 h-10 rounded-xl shadow-lg transition-all hover:scale-110 flex-shrink-0 border-2 border-white/20"
+          className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white w-8 h-8 rounded-lg shadow-lg transition-all hover:scale-110 flex-shrink-0 border-2 border-white/20"
         >
-          <Flag size={16} />
+          <Flag size={12} />
         </Button>
         
-        {/* Next User Button - More Visible */}
+        {/* Next User Button - Compact but Visible */}
         <Button
           onClick={onNextUser}
           size="sm"
-          className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white px-4 py-2 rounded-xl shadow-lg transition-all hover:scale-110 flex items-center border-2 border-white/20"
+          className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white px-3 py-2 rounded-lg shadow-lg transition-all hover:scale-110 flex items-center border-2 border-white/20"
         >
-          <SkipForward size={16} className="mr-1 flex-shrink-0" />
-          <span className="font-bold text-sm whitespace-nowrap">다음</span>
+          <SkipForward size={12} className="mr-1 flex-shrink-0" />
+          <span className="font-bold text-xs whitespace-nowrap">다음</span>
         </Button>
       </div>
       

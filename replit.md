@@ -12,6 +12,7 @@ This is a full-stack video chat application built with React, Express, and WebRT
 - ✅ React StrictMode 제거로 개발 환경에서의 중복 실행 방지
 - ✅ 모든 UI 요소 초소형으로 압축하여 모든 휴대폰 화면에 완전히 맞도록 최적화 완료
 - ✅ GLEEBU 브랜드 적용 및 OG 이미지 설정 완료 - 소셜 미디어 공유 최적화
+- ✅ 스마트폰 최적화: 비디오 화면 크기 조정 및 버튼 가시성 개선 - 모든 UI 요소 완전 표시
 
 ## User Preferences
 
