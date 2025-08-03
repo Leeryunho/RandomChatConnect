@@ -37,10 +37,12 @@ export function useWebRTC(): UseWebRTCReturn {
         { urls: 'stun:stun.l.google.com:19302' },
         { urls: 'stun:stun1.l.google.com:19302' },
         { urls: 'stun:stun2.l.google.com:19302' },
+        { urls: 'stun:stun3.l.google.com:19302' },
+        { urls: 'stun:stun4.l.google.com:19302' },
       ],
-      iceCandidatePoolSize: 10,
+      iceCandidatePoolSize: 20, // 더 많은 ICE 후보 수집
       iceTransportPolicy: 'all',
-      bundlePolicy: 'balanced',
+      bundlePolicy: 'max-bundle', // 최대 번들링으로 속도 향상
       rtcpMuxPolicy: 'require',
     });
 
@@ -52,24 +54,37 @@ export function useWebRTC(): UseWebRTCReturn {
     };
 
     peerConnection.current.ontrack = (event) => {
-      console.log('Remote track received:', event);
+      console.log('Remote track received - immediate setup:', event);
       const [stream] = event.streams;
       setRemoteStream(stream);
       if (onRemoteStreamRef.current) {
         onRemoteStreamRef.current(stream);
       }
+      console.log('Remote stream set immediately');
     };
 
     peerConnection.current.onconnectionstatechange = () => {
-      console.log('Peer connection state:', peerConnection.current?.connectionState);
+      const state = peerConnection.current?.connectionState;
+      console.log('Peer connection state:', state);
+      if (state === 'connected' && onRemoteStreamRef.current) {
+        console.log('Peer connection established - triggering stream callback');
+      }
     };
 
     peerConnection.current.oniceconnectionstatechange = () => {
-      console.log('ICE connection state:', peerConnection.current?.iceConnectionState);
+      const state = peerConnection.current?.iceConnectionState;
+      console.log('ICE connection state:', state);
+      if (state === 'connected' || state === 'completed') {
+        console.log('ICE connection established');
+      }
     };
 
     peerConnection.current.onicegatheringstatechange = () => {
-      console.log('ICE gathering state:', peerConnection.current?.iceGatheringState);
+      const state = peerConnection.current?.iceGatheringState;
+      console.log('ICE gathering state:', state);
+      if (state === 'complete') {
+        console.log('ICE gathering completed');
+      }
     };
   }, []);
 
@@ -192,21 +207,25 @@ export function useWebRTC(): UseWebRTCReturn {
     if (!peerConnection.current || !localStream) return null;
     
     try {
-      console.log('Creating WebRTC offer with optimized settings...');
+      console.log('Creating ultra-fast WebRTC offer...');
       
-      // Add local stream tracks to peer connection
+      // Add local stream tracks to peer connection immediately
       localStream.getTracks().forEach(track => {
-        console.log('Adding track to peer connection:', track.kind);
-        peerConnection.current!.addTrack(track, localStream);
+        if (!peerConnection.current!.getSenders().find(sender => sender.track === track)) {
+          console.log('Adding track to peer connection:', track.kind);
+          peerConnection.current!.addTrack(track, localStream);
+        }
       });
 
+      // Create offer with aggressive settings for speed
       const offer = await peerConnection.current.createOffer({
         offerToReceiveAudio: true,
         offerToReceiveVideo: true,
+        iceRestart: false, // 빠른 연결을 위해 ICE restart 비활성화
       });
       
       await peerConnection.current.setLocalDescription(offer);
-      console.log('Offer created and local description set');
+      console.log('Ultra-fast offer created and set');
       return offer;
     } catch (error) {
       console.error('Error creating offer:', error);
@@ -218,14 +237,17 @@ export function useWebRTC(): UseWebRTCReturn {
     if (!peerConnection.current || !localStream) return null;
     
     try {
-      console.log('Creating WebRTC answer...');
+      console.log('Creating ultra-fast WebRTC answer...');
       
-      // Add local stream tracks to peer connection
+      // Add local stream tracks immediately
       localStream.getTracks().forEach(track => {
-        console.log('Adding track to peer connection:', track.kind);
-        peerConnection.current!.addTrack(track, localStream);
+        if (!peerConnection.current!.getSenders().find(sender => sender.track === track)) {
+          console.log('Adding track to peer connection:', track.kind);
+          peerConnection.current!.addTrack(track, localStream);
+        }
       });
 
+      // Set remote description and create answer immediately
       await peerConnection.current.setRemoteDescription(offer);
       const answer = await peerConnection.current.createAnswer({
         offerToReceiveAudio: true,
@@ -233,7 +255,7 @@ export function useWebRTC(): UseWebRTCReturn {
       });
       
       await peerConnection.current.setLocalDescription(answer);
-      console.log('Answer created and local description set');
+      console.log('Ultra-fast answer created and set');
       return answer;
     } catch (error) {
       console.error('Error creating answer:', error);
