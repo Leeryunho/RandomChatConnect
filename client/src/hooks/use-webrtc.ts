@@ -173,9 +173,9 @@ export function useWebRTC(): UseWebRTCReturn {
           
           // Create a more informative error with permission hint
           let errorMessage = '카메라나 마이크에 접근할 수 없습니다. ';
-          if (error.name === 'NotAllowedError') {
+          if ((error as any).name === 'NotAllowedError') {
             errorMessage += '브라우저에서 권한을 허용해주세요.';
-          } else if (error.name === 'NotFoundError') {
+          } else if ((error as any).name === 'NotFoundError') {
             errorMessage += '카메라나 마이크가 연결되어 있는지 확인해주세요.';
           } else {
             errorMessage += '브라우저를 새로고침하거나 HTTPS 연결을 확인해주세요.';

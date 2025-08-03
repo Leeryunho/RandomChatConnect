@@ -70,13 +70,13 @@ export default function Home() {
           }, 50);
         }
         
-        // 연결 타임아웃 설정 (5초로 단축)
+        // 빠른 연결 타임아웃 (3초로 단축)
         setTimeout(() => {
           if (connectionStatus === 'connecting') {
-            console.log('Connection timeout, retrying...');
-            setConnectionStatus('connected'); // 강제로 연결됨으로 설정
+            console.log('Quick connection timeout, connecting...');
+            setConnectionStatus('connected'); // 빠른 연결 설정
           }
-        }, 5000);
+        }, 3000);
         break;
 
       case 'webrtc_offer':
@@ -111,8 +111,27 @@ export default function Home() {
         break;
 
       case 'peer_disconnected':
-        console.log('Peer disconnected');
-        handlePeerDisconnect();
+        console.log('Peer disconnected - starting auto re-matching');
+        // 즉시 자동 재매칭 시작
+        if (lastMatchingPrefs) {
+          setAppState('matching');
+          setConnectionStatus('disconnected');
+          setCurrentPeerId(null);
+          webrtc.disconnect();
+          setChatMessages([]);
+          
+          // 즉시 재매칭 시작 (지연 없음)
+          sendMessage({
+            type: 'join_queue',
+            data: { 
+              myGender: lastMatchingPrefs.myGender, 
+              targetGender: lastMatchingPrefs.targetGender, 
+              userId 
+            }
+          });
+        } else {
+          handlePeerDisconnect();
+        }
         break;
 
       case 'chat_message':
@@ -196,20 +215,17 @@ export default function Home() {
     }
     handlePeerDisconnect();
     
-    // Auto-restart matching with previous preferences if available
+    // 즉시 자동 재매칭 (지연 없음)
     if (lastMatchingPrefs) {
       setAppState('matching');
-      // Immediate re-matching for fastest performance
-      setTimeout(() => {
-        sendMessage({
-          type: 'join_queue',
-          data: { 
-            myGender: lastMatchingPrefs.myGender, 
-            targetGender: lastMatchingPrefs.targetGender, 
-            userId 
-          }
-        });
-      }, 50);
+      sendMessage({
+        type: 'join_queue',
+        data: { 
+          myGender: lastMatchingPrefs.myGender, 
+          targetGender: lastMatchingPrefs.targetGender, 
+          userId 
+        }
+      });
     } else {
       setAppState('gender-selection');
     }
