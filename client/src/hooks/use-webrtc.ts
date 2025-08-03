@@ -40,9 +40,9 @@ export function useWebRTC(): UseWebRTCReturn {
         { urls: 'stun:stun3.l.google.com:19302' },
         { urls: 'stun:stun4.l.google.com:19302' },
       ],
-      iceCandidatePoolSize: 20, // 더 많은 ICE 후보 수집
+      iceCandidatePoolSize: 30, // 최대 ICE 후보 수집
       iceTransportPolicy: 'all',
-      bundlePolicy: 'max-bundle', // 최대 번들링으로 속도 향상
+      bundlePolicy: 'max-bundle', // 최대 번들링
       rtcpMuxPolicy: 'require',
     });
 
