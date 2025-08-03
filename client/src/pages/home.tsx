@@ -110,16 +110,19 @@ export default function Home() {
         break;
 
       case 'peer_disconnected':
-        console.log('Peer disconnected - starting auto re-matching');
-        // 즉시 자동 재매칭 시작
+        console.log('FAST REMATCH: Peer disconnected - starting ultra-fast auto re-matching');
+        
+        // 즉시 상태 정리
+        webrtc.disconnect();
+        setConnectionStatus('disconnected');
+        setCurrentPeerId(null);
+        setIsInitiator(false);
+        setChatMessages([]);
+        
+        // 즉시 자동 재매칭 시작 (지연 완전 제거)
         if (lastMatchingPrefs) {
+          console.log('FAST REMATCH: Auto re-matching with saved preferences');
           setAppState('matching');
-          setConnectionStatus('disconnected');
-          setCurrentPeerId(null);
-          webrtc.disconnect();
-          setChatMessages([]);
-          
-          // 즉시 재매칭 시작 (지연 없음)
           sendMessage({
             type: 'join_queue',
             data: { 
@@ -129,7 +132,7 @@ export default function Home() {
             }
           });
         } else {
-          handlePeerDisconnect();
+          setAppState('gender-selection');
         }
         break;
 
@@ -206,16 +209,26 @@ export default function Home() {
   }, [sendMessage, userId]);
 
   const handleNextUser = useCallback(() => {
+    console.log('FAST REMATCH: Starting ultra-fast next user matching');
+    
+    // 즉시 현재 연결 정리
     if (currentPeerId) {
       sendMessage({
         type: 'disconnect_peer',
         data: { targetUserId: currentPeerId }
       });
     }
-    handlePeerDisconnect();
     
-    // 즉시 자동 재매칭 (지연 없음)
+    // 즉시 상태 정리
+    webrtc.disconnect();
+    setCurrentPeerId(null);
+    setConnectionStatus('disconnected');
+    setIsInitiator(false);
+    setChatMessages([]);
+    
+    // 즉시 재매칭 시작 (지연 완전 제거)
     if (lastMatchingPrefs) {
+      console.log('FAST REMATCH: Starting immediate re-matching with saved preferences');
       setAppState('matching');
       sendMessage({
         type: 'join_queue',
@@ -228,7 +241,7 @@ export default function Home() {
     } else {
       setAppState('gender-selection');
     }
-  }, [currentPeerId, sendMessage, lastMatchingPrefs, userId]);
+  }, [currentPeerId, sendMessage, lastMatchingPrefs, userId, webrtc]);
 
   const handleEndCall = useCallback(() => {
     if (currentPeerId) {
