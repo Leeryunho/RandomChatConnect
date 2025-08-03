@@ -90,37 +90,39 @@ export class MemStorage implements IStorage {
   }
 
   findMatch(user: QueueUser): QueueUser | null {
-    const queueUsers = Array.from(this.matchingQueue.values());
+    console.log(`ULTRA FAST MATCH: Finding match for user ${user.userId}, queue size: ${this.queue.length}`);
     
-    // First try to find exact gender matches for better compatibility
-    for (const queueUser of queueUsers) {
+    // 초초고속 매칭: 즉시 첫 번째 호환 매치 반환
+    
+    // 1. 완벽한 성별 매치 (즉시)
+    for (const queueUser of this.queue) {
       if (queueUser.userId === user.userId) continue;
       
-      // Prioritize exact gender matches first
-      const exactMatch = (user.targetGender === queueUser.myGender && 
-                         queueUser.targetGender === user.myGender);
+      const perfectMatch = (user.targetGender === queueUser.myGender && 
+                           queueUser.targetGender === user.myGender);
       
-      if (exactMatch) {
+      if (perfectMatch) {
+        console.log(`ULTRA FAST MATCH: Perfect match found instantly!`);
         this.removeFromQueue(queueUser.userId);
         return queueUser;
       }
     }
     
-    // Then try 'any' matches
-    for (const queueUser of queueUsers) {
+    // 2. 'any' 매치들 (즉시)
+    for (const queueUser of this.queue) {
       if (queueUser.userId === user.userId) continue;
       
-      const userWantsTarget = user.targetGender === "any" || 
-                             user.targetGender === queueUser.myGender;
-      const targetWantsUser = queueUser.targetGender === "any" || 
-                             queueUser.targetGender === user.myGender;
+      const userAccepts = user.targetGender === "any" || user.targetGender === queueUser.myGender;
+      const queueAccepts = queueUser.targetGender === "any" || queueUser.targetGender === user.myGender;
       
-      if (userWantsTarget && targetWantsUser) {
+      if (userAccepts && queueAccepts) {
+        console.log(`ULTRA FAST MATCH: Compatible match found instantly!`);
         this.removeFromQueue(queueUser.userId);
         return queueUser;
       }
     }
     
+    console.log(`ULTRA FAST MATCH: No match found, user queued`);
     return null;
   }
 
