@@ -183,17 +183,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
             const userId = getUserIdBySocket(socketId);
             
             if (userId) {
+              // Remove both users from active connections
               storage.removeActiveConnection(userId);
+              storage.removeActiveConnection(targetUserId);
+              
+              // Remove from queue in case they were queuing
+              storage.removeFromQueue(userId);
+              storage.removeFromQueue(targetUserId);
               
               const targetSocketId = userSockets.get(targetUserId);
               const targetSocket = targetSocketId ? connections.get(targetSocketId) : null;
               
+              // Notify target user about disconnection
               if (targetSocket && targetSocket.readyState === WebSocket.OPEN) {
                 targetSocket.send(JSON.stringify({
                   type: 'peer_disconnected',
                   data: { fromUserId: userId }
                 }));
               }
+              
+              console.log(`Peer disconnection: ${userId} -> ${targetUserId}`);
             }
             break;
           }

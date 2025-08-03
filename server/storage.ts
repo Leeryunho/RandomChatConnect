@@ -77,6 +77,9 @@ export class MemStorage implements IStorage {
   }
 
   addToQueue(user: QueueUser): void {
+    // Remove user if already in queue to avoid duplicates
+    this.removeFromQueue(user.userId);
+    
     this.queue.push(user);
     this.matchingQueue.set(user.userId, user);
   }
@@ -89,10 +92,24 @@ export class MemStorage implements IStorage {
   findMatch(user: QueueUser): QueueUser | null {
     const queueUsers = Array.from(this.matchingQueue.values());
     
+    // First try to find exact gender matches for better compatibility
     for (const queueUser of queueUsers) {
       if (queueUser.userId === user.userId) continue;
       
-      // Check if genders match
+      // Prioritize exact gender matches first
+      const exactMatch = (user.targetGender === queueUser.myGender && 
+                         queueUser.targetGender === user.myGender);
+      
+      if (exactMatch) {
+        this.removeFromQueue(queueUser.userId);
+        return queueUser;
+      }
+    }
+    
+    // Then try 'any' matches
+    for (const queueUser of queueUsers) {
+      if (queueUser.userId === user.userId) continue;
+      
       const userWantsTarget = user.targetGender === "any" || 
                              user.targetGender === queueUser.myGender;
       const targetWantsUser = queueUser.targetGender === "any" || 
@@ -103,6 +120,7 @@ export class MemStorage implements IStorage {
         return queueUser;
       }
     }
+    
     return null;
   }
 

@@ -27,6 +27,12 @@ export default function Home() {
   const [userId] = useState(() => nanoid());
   const [isInitiator, setIsInitiator] = useState(false);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  
+  // Store previous matching preferences for quick re-matching
+  const [lastMatchingPrefs, setLastMatchingPrefs] = useState<{
+    myGender: 'male' | 'female';
+    targetGender: 'male' | 'female' | 'any';
+  } | null>(null);
 
   const webrtc = useWebRTC();
 
@@ -52,7 +58,7 @@ export default function Home() {
         setConnectionStatus('connecting');
         
         if (data.data.isInitiator) {
-          // Reduced delay for faster connection
+          // Immediate connection for fastest matching
           setTimeout(async () => {
             const offer = await webrtc.createOffer();
             if (offer && webSocketSendMessage) {
@@ -61,16 +67,16 @@ export default function Home() {
                 data: { offer, targetUserId: data.data.peerId }
               });
             }
-          }, 200);
+          }, 50);
         }
         
-        // 연결 타임아웃 설정 (10초)
+        // 연결 타임아웃 설정 (5초로 단축)
         setTimeout(() => {
           if (connectionStatus === 'connecting') {
             console.log('Connection timeout, retrying...');
             setConnectionStatus('connected'); // 강제로 연결됨으로 설정
           }
-        }, 10000);
+        }, 5000);
         break;
 
       case 'webrtc_offer':
@@ -87,10 +93,10 @@ export default function Home() {
       case 'webrtc_answer':
         console.log('Received WebRTC answer');
         await webrtc.setRemoteDescription(data.data.answer);
-        // 빠른 연결 상태 업데이트
+        // 즉시 연결 상태 업데이트
         setTimeout(() => {
           setConnectionStatus('connected');
-        }, 500);
+        }, 100);
         break;
 
       case 'webrtc_ice_candidate':
@@ -164,6 +170,8 @@ export default function Home() {
   }, []);
 
   const handleStartMatching = useCallback((myGender: 'male' | 'female', targetGender: 'male' | 'female' | 'any') => {
+    // Store preferences for next matching
+    setLastMatchingPrefs({ myGender, targetGender });
     setAppState('matching');
     sendMessage({
       type: 'join_queue',
@@ -187,10 +195,25 @@ export default function Home() {
       });
     }
     handlePeerDisconnect();
-    setAppState('matching');
-    // Auto-restart matching with previous preferences
-    // You might want to store previous preferences in state
-  }, [currentPeerId, sendMessage]);
+    
+    // Auto-restart matching with previous preferences if available
+    if (lastMatchingPrefs) {
+      setAppState('matching');
+      // Immediate re-matching for fastest performance
+      setTimeout(() => {
+        sendMessage({
+          type: 'join_queue',
+          data: { 
+            myGender: lastMatchingPrefs.myGender, 
+            targetGender: lastMatchingPrefs.targetGender, 
+            userId 
+          }
+        });
+      }, 50);
+    } else {
+      setAppState('gender-selection');
+    }
+  }, [currentPeerId, sendMessage, lastMatchingPrefs, userId]);
 
   const handleEndCall = useCallback(() => {
     if (currentPeerId) {

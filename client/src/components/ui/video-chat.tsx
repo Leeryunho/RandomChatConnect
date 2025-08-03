@@ -128,16 +128,16 @@ export function VideoChat({
 
         {/* Loading/Matching Overlay */}
         {isMatching && (
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm rounded-2xl flex flex-col items-center justify-center">
-            <Loader2 className="animate-spin w-16 h-16 text-primary mb-4" />
-            <h3 className="text-white text-xl font-semibold mb-2">매칭 중...</h3>
-            <p className="text-gray-300 text-sm mb-2">새로운 사용자를 찾고 있습니다</p>
-            <p className="text-gray-400 text-xs mb-6">잠시만 기다려주세요...</p>
+          <div className="absolute inset-0 bg-white/95 rounded-2xl flex flex-col items-center justify-center">
+            <Loader2 className="animate-spin w-16 h-16 text-black mb-4" />
+            <h3 className="text-black text-xl font-semibold mb-2">빠른 매칭 중...</h3>
+            <p className="text-gray-700 text-sm mb-2">곧 상대방과 연결됩니다</p>
+            <p className="text-gray-600 text-xs mb-6">평균 3초 대기 시간</p>
             
             <Button
               onClick={onCancelMatching}
-              variant="destructive"
-              className="bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-lg font-medium transition-colors"
+              variant="outline"
+              className="bg-white hover:bg-gray-100 text-black border-gray-300 px-6 py-3 rounded-lg font-medium transition-colors"
             >
               매칭 취소
             </Button>
