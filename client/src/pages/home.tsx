@@ -70,13 +70,13 @@ export default function Home() {
           })();
         }
         
-        // 업계 최고 연결 속도 (200ms로 단축)
+        // 연결 타임아웃 설정
         setTimeout(() => {
           if (connectionStatus === 'connecting') {
-            console.log('INDUSTRY LEADING SPEED: Force connecting now!');
-            setConnectionStatus('connected'); // 업계 최고 속도 연결
+            console.log('Connection timeout, forcing connected state');
+            setConnectionStatus('connected');
           }
-        }, 200);
+        }, 3000);
         break;
 
       case 'webrtc_offer':
@@ -88,8 +88,8 @@ export default function Home() {
             type: 'webrtc_answer',
             data: { answer, targetUserId: data.data.fromUserId }
           });
-          // 즉시 연결됨으로 설정 (50ms 최소 지연)
-          setTimeout(() => setConnectionStatus('connected'), 50);
+          // 연결됨으로 설정
+          setTimeout(() => setConnectionStatus('connected'), 500);
         }
         break;
 
@@ -110,27 +110,30 @@ export default function Home() {
         break;
 
       case 'peer_disconnected':
-        console.log('FAST REMATCH: Peer disconnected - starting ultra-fast auto re-matching');
+        console.log('Peer disconnected - starting auto re-matching');
         
-        // 즉시 상태 정리
+        // 상태 정리
         webrtc.disconnect();
         setConnectionStatus('disconnected');
         setCurrentPeerId(null);
         setIsInitiator(false);
         setChatMessages([]);
         
-        // 즉시 자동 재매칭 시작 (지연 완전 제거)
+        // 자동 재매칭 시작
         if (lastMatchingPrefs) {
-          console.log('FAST REMATCH: Auto re-matching with saved preferences');
+          console.log('Auto re-matching with saved preferences');
           setAppState('matching');
-          sendMessage({
-            type: 'join_queue',
-            data: { 
-              myGender: lastMatchingPrefs.myGender, 
-              targetGender: lastMatchingPrefs.targetGender, 
-              userId 
-            }
-          });
+          
+          setTimeout(() => {
+            sendMessage({
+              type: 'join_queue',
+              data: { 
+                myGender: lastMatchingPrefs.myGender, 
+                targetGender: lastMatchingPrefs.targetGender, 
+                userId 
+              }
+            });
+          }, 500);
         } else {
           setAppState('gender-selection');
         }
@@ -209,9 +212,9 @@ export default function Home() {
   }, [sendMessage, userId]);
 
   const handleNextUser = useCallback(() => {
-    console.log('FAST REMATCH: Starting ultra-fast next user matching');
+    console.log('REMATCH: Starting next user matching');
     
-    // 즉시 현재 연결 정리
+    // 현재 연결 해제 알림
     if (currentPeerId) {
       sendMessage({
         type: 'disconnect_peer',
@@ -219,25 +222,29 @@ export default function Home() {
       });
     }
     
-    // 즉시 상태 정리
+    // 상태 초기화
     webrtc.disconnect();
     setCurrentPeerId(null);
     setConnectionStatus('disconnected');
     setIsInitiator(false);
     setChatMessages([]);
     
-    // 즉시 재매칭 시작 (지연 완전 제거)
+    // 재매칭 시작
     if (lastMatchingPrefs) {
-      console.log('FAST REMATCH: Starting immediate re-matching with saved preferences');
+      console.log('REMATCH: Re-matching with saved preferences');
       setAppState('matching');
-      sendMessage({
-        type: 'join_queue',
-        data: { 
-          myGender: lastMatchingPrefs.myGender, 
-          targetGender: lastMatchingPrefs.targetGender, 
-          userId 
-        }
-      });
+      
+      // 약간의 지연 후 큐 참여
+      setTimeout(() => {
+        sendMessage({
+          type: 'join_queue',
+          data: { 
+            myGender: lastMatchingPrefs.myGender, 
+            targetGender: lastMatchingPrefs.targetGender, 
+            userId 
+          }
+        });
+      }, 100);
     } else {
       setAppState('gender-selection');
     }
