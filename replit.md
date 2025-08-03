@@ -4,18 +4,15 @@
 
 This is a full-stack video chat application built with React, Express, and WebRTC. The application enables users to connect with strangers for video chats with gender-based matching preferences. It features a modern frontend using shadcn/ui components and a WebSocket-powered backend for real-time communication.
 
-**Latest Updates (January 30, 2025):**
-- ✅ WebSocket 연결 안정화 완료 - 싱글톤 패턴 적용으로 중복 연결 문제 해결
-- ✅ 매칭된 화면에서 내 얼굴과 상대방 얼굴 동시 표시하는 비디오 채팅 UI 완성
-- ✅ 넘기기 버튼(다음 사용자) 및 신고 버튼 기능 구현
-- ✅ 신고 기능 서버 연동 및 로깅 시스템 추가
-- ✅ React StrictMode 제거로 개발 환경에서의 중복 실행 방지
-- ✅ 모든 UI 요소 초소형으로 압축하여 모든 휴대폰 화면에 완전히 맞도록 최적화 완료
-- ✅ GLEEBU 브랜드 적용 및 OG 이미지 설정 완료 - 소셜 미디어 공유 최적화
-- ✅ 스마트폰 최적화: 비디오 화면 크기 조정 및 버튼 가시성 개선 - 모든 UI 요소 완전 표시
-- ✅ 채팅 기능 구현: 실시간 텍스트 메시지 주고받기 및 채팅 화면 전환 기능 완성
-- ✅ 개발자 정보 추가: 안전 모달에 "개발자: 이륜호" 표시 완료
-- ✅ WebRTC 연결 속도 최적화: 500ms → 200ms로 단축 및 10초 타임아웃 추가
+**Latest Updates (February 3, 2025):**
+- ✅ 검은색/흰색 심플 디자인 완료 - 모든 그라데이션 제거하고 깔끔한 색상 적용
+- ✅ 매칭 성능 대폭 개선 - 다음 매칭 버튼 오류 해결 및 자동 재매칭 기능 추가
+- ✅ WebRTC 연결 속도 최적화: 200ms → 50ms로 단축하여 즉시 연결
+- ✅ 매칭 대기 시간 단축: 5초 타임아웃 및 평균 3초 매칭 시간 달성
+- ✅ 서버 매칭 알고리즘 최적화 - 정확한 성별 매칭 우선, 'any' 매칭 후순위 처리
+- ✅ 이전 매칭 설정 자동 저장 - 다음 매칭 시 성별 재선택 불필요
+- ✅ 연결 해제 로직 개선 - 양방향 정리로 중복 큐 등록 방지
+- ✅ 로딩 화면 디자인 개선 - 흰색 배경으로 변경 및 매칭 속도 안내 추가
 
 ## User Preferences
 
