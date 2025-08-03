@@ -13,6 +13,9 @@ This is a full-stack video chat application built with React, Express, and WebRT
 - ✅ 이전 매칭 설정 자동 저장 - 다음 매칭 시 성별 재선택 불필요
 - ✅ 연결 해제 로직 개선 - 양방향 정리로 중복 큐 등록 방지
 - ✅ 로딩 화면 디자인 개선 - 흰색 배경으로 변경 및 매칭 속도 안내 추가
+- ✅ 재매칭 로딩 문제 완전 해결 - 지연 시간 제거로 즉시 재매칭
+- ✅ 자동 재매칭 기능 추가 - 상대방 연결 해제 시 자동으로 새 매칭 시작
+- ✅ 연결 타임아웃 3초로 단축 - 빠른 연결 설정으로 대기 시간 최소화
 
 ## User Preferences
 

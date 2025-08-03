@@ -130,9 +130,9 @@ export function VideoChat({
         {isMatching && (
           <div className="absolute inset-0 bg-white/95 rounded-2xl flex flex-col items-center justify-center">
             <Loader2 className="animate-spin w-16 h-16 text-black mb-4" />
-            <h3 className="text-black text-xl font-semibold mb-2">빠른 매칭 중...</h3>
-            <p className="text-gray-700 text-sm mb-2">곧 상대방과 연결됩니다</p>
-            <p className="text-gray-600 text-xs mb-6">평균 3초 대기 시간</p>
+            <h3 className="text-black text-xl font-semibold mb-2">즉시 매칭 중...</h3>
+            <p className="text-gray-700 text-sm mb-2">바로 상대방과 연결됩니다</p>
+            <p className="text-gray-600 text-xs mb-6">평균 1-2초 대기</p>
             
             <Button
               onClick={onCancelMatching}
