@@ -245,9 +245,7 @@ export default function Home() {
       setTimeout(() => {
         // 새로운 피어 연결 초기화 후 큐 참여
         console.log('피어 연결 재초기화');
-        if ('initializePeerConnection' in webrtc && typeof webrtc.initializePeerConnection === 'function') {
-          webrtc.initializePeerConnection();
-        }
+        webrtc.initializePeerConnection();
         
         console.log('큐 참여 메시지 전송');
         sendMessage({

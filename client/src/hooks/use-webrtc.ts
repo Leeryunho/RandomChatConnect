@@ -14,6 +14,7 @@ export interface UseWebRTCReturn {
   toggleAudio: () => void;
   toggleScreenShare: () => Promise<void>;
   disconnect: () => void;
+  initializePeerConnection: () => void;
   onIceCandidate?: (candidate: RTCIceCandidate) => void;
   onRemoteStream?: (stream: MediaStream) => void;
 }
@@ -51,6 +52,15 @@ export function useWebRTC(): UseWebRTCReturn {
       bundlePolicy: 'max-bundle', // 최대 번들링
       rtcpMuxPolicy: 'require',
     });
+    
+    // 새로운 피어 연결 생성 즉시 로컬 스트림 트랙 추가
+    if (localStream) {
+      console.log('새 피어 연결에 로컬 스트림 트랙 즉시 추가');
+      localStream.getTracks().forEach(track => {
+        console.log('피어 연결에 트랙 추가:', track.kind, track.label);
+        peerConnection.current!.addTrack(track, localStream);
+      });
+    }
 
     peerConnection.current.onicecandidate = (event) => {
       if (event.candidate && onIceCandidateRef.current) {
@@ -92,7 +102,7 @@ export function useWebRTC(): UseWebRTCReturn {
         console.log('ICE gathering completed');
       }
     };
-  }, []);
+  }, [localStream]);
 
   const getUserMedia = useCallback(async () => {
     try {
