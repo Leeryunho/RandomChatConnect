@@ -63,52 +63,75 @@ export default function Home() {
         break;
 
       case 'match_found':
-        console.log('Match found:', data.data);
+        console.log('🎯 [MATCH] 매칭 발견:', data.data);
+        console.log('🎯 [MATCH] 기존 연결 상태 정리 시작');
+        
+        // 기존 연결 완전 정리
+        webrtc.disconnect();
+        setConnectionStatus('disconnected');
+        
+        // 새로운 매칭 정보 설정
         setCurrentPeerId(data.data.peerId);
         setIsInitiator(data.data.isInitiator);
         setAppState('chatting');
-        setConnectionStatus('connecting');
         
-        if (data.data.isInitiator) {
-          // WebRTC 연결 시작
-          (async () => {
-            const offer = await webrtc.createOffer();
-            if (offer) {
-              sendMessage({
-                type: 'webrtc_offer',
-                data: { offer, targetUserId: data.data.peerId }
-              });
-            }
-          })();
-        }
+        // 피어 연결 재초기화 후 연결 시작
+        console.log('🎯 [MATCH] 피어 연결 재초기화');
+        webrtc.initializePeerConnection();
         
-        // 연결 타임아웃 설정
+        // 짧은 지연 후 연결 상태 업데이트
+        setTimeout(() => {
+          console.log('🎯 [MATCH] 연결 상태를 connecting으로 변경');
+          setConnectionStatus('connecting');
+          
+          if (data.data.isInitiator) {
+            console.log('🎯 [MATCH] 개시자로서 Offer 생성 시작');
+            // WebRTC 연결 시작
+            (async () => {
+              const offer = await webrtc.createOffer();
+              if (offer) {
+                console.log('🎯 [MATCH] Offer 전송');
+                sendMessage({
+                  type: 'webrtc_offer',
+                  data: { offer, targetUserId: data.data.peerId }
+                });
+              }
+            })();
+          }
+        }, 100); // 피어 연결 초기화 완료를 위한 짧은 지연
+        
+        // 연결 타임아웃 설정 (더 짧게)
         setTimeout(() => {
           if (connectionStatus === 'connecting') {
-            console.log('Connection timeout, forcing connected state');
+            console.log('🎯 [MATCH] 연결 타임아웃, 강제로 연결됨 처리');
             setConnectionStatus('connected');
           }
-        }, 3000);
+        }, 2000); // 3초 → 2초로 단축
         break;
 
       case 'webrtc_offer':
-        console.log('Received WebRTC offer - creating answer immediately');
+        console.log('📨 [OFFER] WebRTC Offer 수신 - 즉시 응답 생성');
         setConnectionStatus('connecting');
         const answer = await webrtc.createAnswer(data.data.offer);
         if (answer) {
+          console.log('📨 [OFFER] Answer 전송');
           sendMessage({
             type: 'webrtc_answer',
             data: { answer, targetUserId: data.data.fromUserId }
           });
-          // 연결됨으로 설정
-          setTimeout(() => setConnectionStatus('connected'), 500);
+          // 더 빠른 연결됨 설정
+          setTimeout(() => {
+            console.log('📨 [OFFER] 연결 완료 처리');
+            setConnectionStatus('connected');
+          }, 200); // 500ms → 200ms로 단축
         }
         break;
 
       case 'webrtc_answer':
-        console.log('Received WebRTC answer - connecting immediately');
+        console.log('📩 [ANSWER] WebRTC Answer 수신 - 즉시 처리');
         await webrtc.setRemoteDescription(data.data.answer);
-        // 즉시 연결 상태 업데이트 (지연 제거)
+        // 즉시 연결 상태 업데이트
+        console.log('📩 [ANSWER] 연결 완료 처리');
         setConnectionStatus('connected');
         break;
 
