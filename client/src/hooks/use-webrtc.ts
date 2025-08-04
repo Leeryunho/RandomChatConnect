@@ -486,14 +486,14 @@ export function useWebRTC(): UseWebRTCReturn {
     initializePeerConnection();
     
     return () => {
-      if (localStream) {
-        localStream.getTracks().forEach(track => track.stop());
-      }
+      console.log('🧹 [WEBRTC] useEffect cleanup 실행됨 (스트림 정지하지 않음)');
+      // 스트림을 정지하지 않고 피어 연결만 정리
       if (peerConnection.current) {
         peerConnection.current.close();
+        console.log('🧹 [WEBRTC] 피어 연결만 정리');
       }
     };
-  }, [initializePeerConnection]);
+  }, []); // 의존성 배열을 빈 배열로 변경하여 한 번만 실행
 
   return {
     localStream,
