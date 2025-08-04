@@ -59,11 +59,11 @@ export default function Home() {
         setConnectionStatus('connecting');
         
         if (data.data.isInitiator) {
-          // 즉시 WebRTC 연결 시작 (지연 제거)
+          // WebRTC 연결 시작
           (async () => {
             const offer = await webrtc.createOffer();
-            if (offer && webSocketSendMessage) {
-              webSocketSendMessage({
+            if (offer) {
+              sendMessage({
                 type: 'webrtc_offer',
                 data: { offer, targetUserId: data.data.peerId }
               });
@@ -226,28 +226,39 @@ export default function Home() {
       });
     }
     
-    // 상태 초기화 (확실히)
+    // WebRTC 완전 초기화
+    console.log('WebRTC 연결 완전 초기화');
     webrtc.disconnect();
+    
+    // 상태 초기화
     setCurrentPeerId(null);
     setConnectionStatus('disconnected');
     setIsInitiator(false);
     setChatMessages([]);
     
-    // 재매칭 시작 (방어 로직 포함)
+    // WebRTC 정리 완료 후 재매칭 시작
     if (lastMatchingPrefs) {
       console.log('저장된 설정으로 재매칭:', lastMatchingPrefs);
       setAppState('matching');
       
-      // 즉시 큐 참여
-      console.log('큐 참여 메시지 전송');
-      sendMessage({
-        type: 'join_queue',
-        data: { 
-          myGender: lastMatchingPrefs.myGender, 
-          targetGender: lastMatchingPrefs.targetGender, 
-          userId 
+      // WebRTC 정리 시간 확보 후 큐 참여
+      setTimeout(() => {
+        // 새로운 피어 연결 초기화 후 큐 참여
+        console.log('피어 연결 재초기화');
+        if ('initializePeerConnection' in webrtc && typeof webrtc.initializePeerConnection === 'function') {
+          webrtc.initializePeerConnection();
         }
-      });
+        
+        console.log('큐 참여 메시지 전송');
+        sendMessage({
+          type: 'join_queue',
+          data: { 
+            myGender: lastMatchingPrefs.myGender, 
+            targetGender: lastMatchingPrefs.targetGender, 
+            userId 
+          }
+        });
+      }, 300); // WebRTC 정리 및 초기화 시간 확보
     } else {
       console.log('매칭 설정이 없음 - 성별 선택으로 이동');
       setAppState('gender-selection');
