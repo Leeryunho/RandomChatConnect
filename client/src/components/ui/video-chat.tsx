@@ -61,7 +61,17 @@ export function VideoChat({
             // 사용자 상호작용 후 재시도
             localVideoRef.current.muted = true;
             setTimeout(() => {
-              localVideoRef.current?.play().catch(console.log);
+              const videoEl = localVideoRef.current;
+              if (videoEl && videoEl.srcObject) {
+                videoEl.play().catch(err => {
+                  console.log('비디오 재생 재시도 실패:', err);
+                  // 스트림이 있는데 재생이 안 되면 강제로 새로고침
+                  const currentStream = videoEl.srcObject as MediaStream;
+                  videoEl.srcObject = null;
+                  videoEl.srcObject = currentStream;
+                  videoEl.play().catch(console.log);
+                });
+              }
             }, 1000);
           }
         }
@@ -79,13 +89,23 @@ export function VideoChat({
           }
         }
         
-        // Additional retry mechanism
+        // Additional retry mechanism with stream validation
         setTimeout(() => {
-          if (localVideoRef.current && localVideoRef.current.paused) {
-            localVideoRef.current.play().catch(e => console.log('Retry: Auto-play failed for local video:', e));
+          const mainVideo = localVideoRef.current;
+          const smallVideo = localVideoSmallRef.current;
+          
+          if (mainVideo && mainVideo.paused) {
+            // 비디오 트랙이 살아있는지 확인
+            if (localStream.getVideoTracks().length > 0 && localStream.getVideoTracks()[0].readyState === 'live') {
+              mainVideo.play().catch(e => console.log('Retry: Auto-play failed for local video:', e));
+            } else {
+              console.log('비디오 트랙이 종료됨, 스트림 새로고침 필요');
+            }
           }
-          if (localVideoSmallRef.current && localVideoSmallRef.current.paused) {
-            localVideoSmallRef.current.play().catch(e => console.log('Retry: Auto-play failed for local video small:', e));
+          if (smallVideo && smallVideo.paused) {
+            if (localStream.getVideoTracks().length > 0 && localStream.getVideoTracks()[0].readyState === 'live') {
+              smallVideo.play().catch(e => console.log('Retry: Auto-play failed for local video small:', e));
+            }
           }
         }, 500);
       }

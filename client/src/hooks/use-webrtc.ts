@@ -431,10 +431,27 @@ export function useWebRTC(): UseWebRTCReturn {
         console.log('Video tracks:', stream.getVideoTracks().map(t => ({ label: t.label, enabled: t.enabled, readyState: t.readyState })));
         console.log('Audio tracks:', stream.getAudioTracks().map(t => ({ label: t.label, enabled: t.enabled, readyState: t.readyState })));
         
-        // Ensure video track is enabled
+        // Ensure video track is enabled and monitor for issues
         stream.getVideoTracks().forEach(track => {
           track.enabled = true;
           console.log('Video track enabled:', track.enabled);
+          
+          // 트랙 상태 모니터링
+          track.onended = () => {
+            console.log('비디오 트랙이 종료됨! 재시도 중...');
+            // 트랙이 종료되면 새로운 스트림 요청
+            setTimeout(() => {
+              initializeMedia();
+            }, 1000);
+          };
+          
+          track.onmute = () => {
+            console.log('비디오 트랙이 음소거됨');
+          };
+          
+          track.onunmute = () => {
+            console.log('비디오 트랙 음소거 해제됨');
+          };
         });
       } catch (error) {
         console.error('Error accessing media devices:', error);
@@ -447,10 +464,17 @@ export function useWebRTC(): UseWebRTCReturn {
           setLocalStream(fallbackStream);
           console.log('Fallback media stream obtained:', fallbackStream);
           
-          // Ensure fallback video track is enabled
+          // Ensure fallback video track is enabled and monitor
           fallbackStream.getVideoTracks().forEach(track => {
             track.enabled = true;
             console.log('Fallback video track enabled:', track.enabled);
+            
+            track.onended = () => {
+              console.log('Fallback 비디오 트랙이 종료됨! 재시도 중...');
+              setTimeout(() => {
+                initializeMedia();
+              }, 1000);
+            };
           });
         } catch (fallbackError) {
           console.error('Fallback media access also failed:', fallbackError);
