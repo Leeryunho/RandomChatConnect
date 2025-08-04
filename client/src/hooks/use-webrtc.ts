@@ -29,6 +29,14 @@ export function useWebRTC(): UseWebRTCReturn {
   const peerConnection = useRef<RTCPeerConnection | null>(null);
   const onIceCandidateRef = useRef<((candidate: RTCIceCandidate) => void) | undefined>();
   const onRemoteStreamRef = useRef<((stream: MediaStream) => void) | undefined>();
+  
+  // 타이머 및 이벤트 정리를 위한 ref들
+  const timeoutRefs = useRef<NodeJS.Timeout[]>([]);
+  const trackListenersRef = useRef<Map<MediaStreamTrack, {
+    onended: () => void;
+    onmute: () => void; 
+    onunmute: () => void;
+  }>>(new Map());
 
   const initializePeerConnection = useCallback(() => {
     // 기존 연결이 있으면 완전히 정리 후 새로 만들기
@@ -436,22 +444,34 @@ export function useWebRTC(): UseWebRTCReturn {
           track.enabled = true;
           console.log('Video track enabled:', track.enabled);
           
-          // 트랙 상태 모니터링
-          track.onended = () => {
-            console.log('비디오 트랙이 종료됨! 재시도 중...');
-            // 트랙이 종료되면 새로운 스트림 요청
-            setTimeout(() => {
-              initializeMedia();
-            }, 1000);
+          // 트랙 상태 모니터링 (메모리 누수 방지)
+          const handlers = {
+            onended: () => {
+              console.log('비디오 트랙이 종료됨! 재시도 중...');
+              // 무한 재귀 방지를 위한 조건부 재시도
+              if (track.readyState === 'ended') {
+                const timeoutId = setTimeout(() => {
+                  if (!localStream || localStream.getVideoTracks().length === 0) {
+                    console.log('스트림 재초기화 시작');
+                    initializeMedia();
+                  }
+                }, 1000);
+                timeoutRefs.current.push(timeoutId);
+              }
+            },
+            onmute: () => {
+              console.log('비디오 트랙이 음소거됨');
+            },
+            onunmute: () => {
+              console.log('비디오 트랙 음소거 해제됨');
+            }
           };
           
-          track.onmute = () => {
-            console.log('비디오 트랙이 음소거됨');
-          };
-          
-          track.onunmute = () => {
-            console.log('비디오 트랙 음소거 해제됨');
-          };
+          // 이벤트 리스너 등록 및 추적
+          track.onended = handlers.onended;
+          track.onmute = handlers.onmute;
+          track.onunmute = handlers.onunmute;
+          trackListenersRef.current.set(track, handlers);
         });
       } catch (error) {
         console.error('Error accessing media devices:', error);
@@ -469,12 +489,23 @@ export function useWebRTC(): UseWebRTCReturn {
             track.enabled = true;
             console.log('Fallback video track enabled:', track.enabled);
             
-            track.onended = () => {
+            const fallbackHandler = () => {
               console.log('Fallback 비디오 트랙이 종료됨! 재시도 중...');
-              setTimeout(() => {
-                initializeMedia();
-              }, 1000);
+              if (track.readyState === 'ended') {
+                const timeoutId = setTimeout(() => {
+                  if (!localStream || localStream.getVideoTracks().length === 0) {
+                    initializeMedia();
+                  }
+                }, 1000);
+                timeoutRefs.current.push(timeoutId);
+              }
             };
+            track.onended = fallbackHandler;
+            trackListenersRef.current.set(track, {
+              onended: fallbackHandler,
+              onmute: () => {},
+              onunmute: () => {}
+            });
           });
         } catch (fallbackError) {
           console.error('Fallback media access also failed:', fallbackError);
@@ -486,12 +517,29 @@ export function useWebRTC(): UseWebRTCReturn {
     initializePeerConnection();
     
     return () => {
-      console.log('🧹 [WEBRTC] useEffect cleanup 실행됨 (스트림 정지하지 않음)');
-      // 스트림을 정지하지 않고 피어 연결만 정리
+      console.log('🧹 [WEBRTC] useEffect cleanup 실행됨 - 완전 정리');
+      
+      // 모든 타이머 정리
+      timeoutRefs.current.forEach(timeoutId => {
+        clearTimeout(timeoutId);
+      });
+      timeoutRefs.current = [];
+      
+      // 모든 트랙 이벤트 리스너 정리
+      trackListenersRef.current.forEach((handlers, track) => {
+        track.onended = null;
+        track.onmute = null; 
+        track.onunmute = null;
+      });
+      trackListenersRef.current.clear();
+      
+      // 피어 연결 정리
       if (peerConnection.current) {
         peerConnection.current.close();
-        console.log('🧹 [WEBRTC] 피어 연결만 정리');
+        console.log('🧹 [WEBRTC] 피어 연결 정리 완료');
       }
+      
+      console.log('🧹 [WEBRTC] 모든 리소스 정리 완료');
     };
   }, []); // 의존성 배열을 빈 배열로 변경하여 한 번만 실행
 
