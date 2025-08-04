@@ -238,26 +238,21 @@ export default function Home() {
       console.log('저장된 설정으로 재매칭:', lastMatchingPrefs);
       setAppState('matching');
       
-      // 즉시 큐 참여 (WebSocket 연결 확인)
-      if (webSocketSendMessage) {
-        console.log('WebSocket으로 큐 참여 메시지 전송');
-        sendMessage({
-          type: 'join_queue',
-          data: { 
-            myGender: lastMatchingPrefs.myGender, 
-            targetGender: lastMatchingPrefs.targetGender, 
-            userId 
-          }
-        });
-      } else {
-        console.error('WebSocket 연결 없음 - 성별 선택으로 이동');
-        setAppState('gender-selection');
-      }
+      // 즉시 큐 참여
+      console.log('큐 참여 메시지 전송');
+      sendMessage({
+        type: 'join_queue',
+        data: { 
+          myGender: lastMatchingPrefs.myGender, 
+          targetGender: lastMatchingPrefs.targetGender, 
+          userId 
+        }
+      });
     } else {
       console.log('매칭 설정이 없음 - 성별 선택으로 이동');
       setAppState('gender-selection');
     }
-  }, [currentPeerId, sendMessage, lastMatchingPrefs, userId, webrtc, webSocketSendMessage, appState]);
+  }, [currentPeerId, sendMessage, lastMatchingPrefs, userId, webrtc]);
 
   const handleEndCall = useCallback(() => {
     if (currentPeerId) {
