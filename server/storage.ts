@@ -80,8 +80,10 @@ export class MemStorage implements IStorage {
     // Remove user if already in queue to avoid duplicates
     this.removeFromQueue(user.userId);
     
+    console.log(`큐에 사용자 추가: ${user.userId} (${user.myGender} -> ${user.targetGender})`);
     this.queue.push(user);
     this.matchingQueue.set(user.userId, user);
+    console.log(`현재 큐 크기: ${this.queue.length}`);
   }
 
   removeFromQueue(userId: string): void {
