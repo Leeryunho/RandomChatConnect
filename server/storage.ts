@@ -90,11 +90,9 @@ export class MemStorage implements IStorage {
   }
 
   findMatch(user: QueueUser): QueueUser | null {
-    console.log(`ULTRA FAST MATCH: Finding match for user ${user.userId}, queue size: ${this.queue.length}`);
+    console.log(`매칭 찾기: 사용자 ${user.userId}, 큐 크기: ${this.queue.length}`);
     
-    // 초초고속 매칭: 즉시 첫 번째 호환 매치 반환
-    
-    // 1. 완벽한 성별 매치 (즉시)
+    // 1. 완벽한 성별 매치 우선
     for (const queueUser of this.queue) {
       if (queueUser.userId === user.userId) continue;
       
@@ -102,13 +100,13 @@ export class MemStorage implements IStorage {
                            queueUser.targetGender === user.myGender);
       
       if (perfectMatch) {
-        console.log(`ULTRA FAST MATCH: Perfect match found instantly!`);
+        console.log(`완벽한 매치 발견: ${user.userId} <-> ${queueUser.userId}`);
         this.removeFromQueue(queueUser.userId);
         return queueUser;
       }
     }
     
-    // 2. 'any' 매치들 (즉시)
+    // 2. 'any' 포함 매치
     for (const queueUser of this.queue) {
       if (queueUser.userId === user.userId) continue;
       
@@ -116,13 +114,13 @@ export class MemStorage implements IStorage {
       const queueAccepts = queueUser.targetGender === "any" || queueUser.targetGender === user.myGender;
       
       if (userAccepts && queueAccepts) {
-        console.log(`ULTRA FAST MATCH: Compatible match found instantly!`);
+        console.log(`호환 매치 발견: ${user.userId} <-> ${queueUser.userId}`);
         this.removeFromQueue(queueUser.userId);
         return queueUser;
       }
     }
     
-    console.log(`ULTRA FAST MATCH: No match found, user queued`);
+    console.log(`매치 없음, 큐에 대기: ${user.userId}`);
     return null;
   }
 
