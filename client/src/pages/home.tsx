@@ -47,7 +47,8 @@ export default function Home() {
         break;
 
       case 'queue_joined':
-        console.log('Joined queue, position:', data.data.position);
+        console.log('큐 참여 완료, 위치:', data.data.position);
+        console.log('현재 상태:', { appState, lastMatchingPrefs });
         break;
 
       case 'match_found':
@@ -191,11 +192,14 @@ export default function Home() {
   }, []);
 
   const handleStartMatching = useCallback((myGender: 'male' | 'female', targetGender: 'male' | 'female' | 'any') => {
-    // Store preferences for next matching
+    // Store preferences for next matching (확실히 저장)
     const prefs = { myGender, targetGender };
     setLastMatchingPrefs(prefs);
-    console.log('매칭 설정 저장:', prefs);
+    console.log('매칭 설정 저장 완료:', prefs);
+    
+    // 상태 변경 및 큐 참여
     setAppState('matching');
+    console.log('큐 참여 요청 전송');
     sendMessage({
       type: 'join_queue',
       data: { myGender, targetGender, userId }
@@ -211,40 +215,49 @@ export default function Home() {
   }, [sendMessage, userId]);
 
   const handleNextUser = useCallback(() => {
-    console.log('재매칭 시작:', { lastMatchingPrefs, currentPeerId });
+    console.log('재매칭 시작:', { lastMatchingPrefs, currentPeerId, appState });
     
     // 현재 연결 해제 알림
     if (currentPeerId) {
+      console.log('현재 피어 연결 해제:', currentPeerId);
       sendMessage({
         type: 'disconnect_peer',
         data: { targetUserId: currentPeerId }
       });
     }
     
-    // 상태 초기화
+    // 상태 초기화 (확실히)
     webrtc.disconnect();
     setCurrentPeerId(null);
     setConnectionStatus('disconnected');
     setIsInitiator(false);
     setChatMessages([]);
     
-    // 재매칭 즉시 시작
+    // 재매칭 시작 (방어 로직 포함)
     if (lastMatchingPrefs) {
       console.log('저장된 설정으로 재매칭:', lastMatchingPrefs);
       setAppState('matching');
-      sendMessage({
-        type: 'join_queue',
-        data: { 
-          myGender: lastMatchingPrefs.myGender, 
-          targetGender: lastMatchingPrefs.targetGender, 
-          userId 
-        }
-      });
+      
+      // 즉시 큐 참여 (WebSocket 연결 확인)
+      if (webSocketSendMessage) {
+        console.log('WebSocket으로 큐 참여 메시지 전송');
+        sendMessage({
+          type: 'join_queue',
+          data: { 
+            myGender: lastMatchingPrefs.myGender, 
+            targetGender: lastMatchingPrefs.targetGender, 
+            userId 
+          }
+        });
+      } else {
+        console.error('WebSocket 연결 없음 - 성별 선택으로 이동');
+        setAppState('gender-selection');
+      }
     } else {
-      console.log('설정이 없어서 성별 선택으로 이동');
+      console.log('매칭 설정이 없음 - 성별 선택으로 이동');
       setAppState('gender-selection');
     }
-  }, [currentPeerId, sendMessage, lastMatchingPrefs, userId, webrtc]);
+  }, [currentPeerId, sendMessage, lastMatchingPrefs, userId, webrtc, webSocketSendMessage, appState]);
 
   const handleEndCall = useCallback(() => {
     if (currentPeerId) {

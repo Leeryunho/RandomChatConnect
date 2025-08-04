@@ -183,6 +183,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             const userId = getUserIdBySocket(socketId);
             
             if (userId) {
+              console.log(`연결 해제 요청: ${userId} -> ${targetUserId}`);
+              
               // Remove both users from active connections
               storage.removeActiveConnection(userId);
               storage.removeActiveConnection(targetUserId);
@@ -190,6 +192,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
               // Remove from queue in case they were queuing
               storage.removeFromQueue(userId);
               storage.removeFromQueue(targetUserId);
+              
+              console.log(`큐에서 제거 완료: ${userId}, ${targetUserId}`);
               
               const targetSocketId = userSockets.get(targetUserId);
               const targetSocket = targetSocketId ? connections.get(targetSocketId) : null;
@@ -200,9 +204,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
                   type: 'peer_disconnected',
                   data: { fromUserId: userId }
                 }));
+                console.log(`상대방에게 연결 해제 알림 전송: ${targetUserId}`);
               }
               
-              console.log(`Peer disconnection: ${userId} -> ${targetUserId}`);
+              console.log(`연결 해제 처리 완료: ${userId} -> ${targetUserId}`);
             }
             break;
           }
