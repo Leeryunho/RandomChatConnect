@@ -31,61 +31,104 @@ export function VideoChat({
 
   // Enhanced video stream setup with retry mechanism
   useEffect(() => {
-    console.log('Local stream changed:', localStream);
+    console.log('🔍 [VIDEO-CHAT] Local stream changed:', localStream);
+    console.log('🔍 [VIDEO-CHAT] Local stream 존재여부:', !!localStream);
+    if (localStream) {
+      console.log('🔍 [VIDEO-CHAT] 비디오 트랙 수:', localStream.getVideoTracks().length);
+      console.log('🔍 [VIDEO-CHAT] 오디오 트랙 수:', localStream.getAudioTracks().length);
+      localStream.getVideoTracks().forEach((track, i) => {
+        console.log(`🔍 [VIDEO-CHAT] 비디오 트랙 ${i}:`, {
+          label: track.label,
+          enabled: track.enabled,
+          readyState: track.readyState,
+          kind: track.kind
+        });
+      });
+    }
     
     const setupVideoStream = async () => {
       if (localStream) {
-        // Setup main video ref
+        // Setup main video ref with detailed debugging
         if (localVideoRef.current) {
-          console.log('로컬 비디오 설정 시작, 스트림 트랙 수:', localStream.getTracks().length);
-          console.log('비디오 트랙 상태:', localStream.getVideoTracks().map(t => ({ 
-            kind: t.kind, 
-            enabled: t.enabled, 
-            readyState: t.readyState,
-            label: t.label 
-          })));
+          const videoEl = localVideoRef.current;
+          console.log('🎥 [MAIN-VIDEO] 비디오 설정 시작');
+          console.log('🎥 [MAIN-VIDEO] 비디오 element:', videoEl);
+          console.log('🎥 [MAIN-VIDEO] 스트림 트랙 수:', localStream.getTracks().length);
           
-          localVideoRef.current.srcObject = localStream;
-          localVideoRef.current.muted = true; // 확실한 muted 설정
-          localVideoRef.current.playsInline = true; // 모바일 호환성
-          localVideoRef.current.autoplay = true;
+          // 기존 srcObject 정리
+          if (videoEl.srcObject) {
+            console.log('🎥 [MAIN-VIDEO] 기존 srcObject 정리');
+            videoEl.srcObject = null;
+          }
           
-          console.log('Local video ref set with stream');
+          // 새 스트림 설정
+          videoEl.srcObject = localStream;
+          videoEl.muted = true;
+          videoEl.playsInline = true;
+          videoEl.autoplay = true;
+          
+          console.log('🎥 [MAIN-VIDEO] srcObject 설정 완료:', !!videoEl.srcObject);
+          console.log('🎥 [MAIN-VIDEO] muted:', videoEl.muted);
+          console.log('🎥 [MAIN-VIDEO] playsInline:', videoEl.playsInline);
+          
+          // 비디오 로드 이벤트 감지
+          videoEl.onloadedmetadata = () => {
+            console.log('🎥 [MAIN-VIDEO] 메타데이터 로드됨');
+            console.log('🎥 [MAIN-VIDEO] 비디오 크기:', videoEl.videoWidth, 'x', videoEl.videoHeight);
+          };
+          
+          videoEl.oncanplay = () => {
+            console.log('🎥 [MAIN-VIDEO] 재생 준비됨');
+          };
+          
+          videoEl.onplay = () => {
+            console.log('🎥 [MAIN-VIDEO] 재생 시작됨');
+          };
+          
+          videoEl.onerror = (e) => {
+            console.error('🎥 [MAIN-VIDEO] 비디오 에러:', e);
+          };
           
           try {
-            const playPromise = localVideoRef.current.play();
+            const playPromise = videoEl.play();
             await playPromise;
-            console.log('Local video playing successfully');
+            console.log('🎥 [MAIN-VIDEO] 재생 성공');
           } catch (e) {
-            console.log('Auto-play failed for local video:', e);
-            // 사용자 상호작용 후 재시도
-            localVideoRef.current.muted = true;
+            console.error('🎥 [MAIN-VIDEO] 자동 재생 실패:', e);
+            // 1초 후 재시도
             setTimeout(() => {
-              const videoEl = localVideoRef.current;
-              if (videoEl && videoEl.srcObject) {
+              if (videoEl.srcObject && videoEl.paused) {
+                console.log('🎥 [MAIN-VIDEO] 재생 재시도');
                 videoEl.play().catch(err => {
-                  console.log('비디오 재생 재시도 실패:', err);
-                  // 스트림이 있는데 재생이 안 되면 강제로 새로고침
-                  const currentStream = videoEl.srcObject as MediaStream;
-                  videoEl.srcObject = null;
-                  videoEl.srcObject = currentStream;
-                  videoEl.play().catch(console.log);
+                  console.error('🎥 [MAIN-VIDEO] 재시도도 실패:', err);
                 });
               }
             }, 1000);
           }
         }
         
-        // Setup small video ref for matched state
+        // Setup small video ref with debugging
         if (localVideoSmallRef.current) {
-          localVideoSmallRef.current.srcObject = localStream;
-          console.log('Local video small ref set with stream');
+          const smallVideoEl = localVideoSmallRef.current;
+          console.log('📱 [SMALL-VIDEO] 작은 비디오 설정 시작');
+          
+          // 기존 srcObject 정리
+          if (smallVideoEl.srcObject) {
+            smallVideoEl.srcObject = null;
+          }
+          
+          smallVideoEl.srcObject = localStream;
+          smallVideoEl.muted = true;
+          smallVideoEl.playsInline = true;
+          smallVideoEl.autoplay = true;
+          
+          console.log('📱 [SMALL-VIDEO] srcObject 설정 완료:', !!smallVideoEl.srcObject);
           
           try {
-            await localVideoSmallRef.current.play();
-            console.log('Local video small playing successfully');
+            await smallVideoEl.play();
+            console.log('📱 [SMALL-VIDEO] 재생 성공');
           } catch (e) {
-            console.log('Auto-play failed for local video small:', e);
+            console.error('📱 [SMALL-VIDEO] 자동 재생 실패:', e);
           }
         }
         
