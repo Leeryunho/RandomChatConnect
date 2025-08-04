@@ -30,8 +30,14 @@ export function useWebRTC(): UseWebRTCReturn {
   const onRemoteStreamRef = useRef<((stream: MediaStream) => void) | undefined>();
 
   const initializePeerConnection = useCallback(() => {
-    if (peerConnection.current) return;
+    // 기존 연결이 있으면 완전히 정리 후 새로 만들기
+    if (peerConnection.current) {
+      console.log('기존 피어 연결 정리 후 새로 생성');
+      peerConnection.current.close();
+      peerConnection.current = null;
+    }
     
+    console.log('새로운 피어 연결 생성');
     peerConnection.current = new RTCPeerConnection({
       iceServers: [
         { urls: 'stun:stun.l.google.com:19302' },
@@ -367,12 +373,38 @@ export function useWebRTC(): UseWebRTCReturn {
   }, [isScreenSharing, localStream]);
 
   const disconnect = useCallback(() => {
+    console.log('WebRTC 완전 정리 시작');
+    
+    // 피어 연결 완전 정리
     if (peerConnection.current) {
+      console.log('피어 연결 상태:', peerConnection.current.connectionState);
+      
+      // 모든 트랙 정리
+      peerConnection.current.getSenders().forEach(sender => {
+        if (sender.track) {
+          console.log('발신 트랙 정리:', sender.track.kind);
+          peerConnection.current!.removeTrack(sender);
+        }
+      });
+      
+      // 연결 닫기
       peerConnection.current.close();
       peerConnection.current = null;
+      console.log('피어 연결 완전 정리 완료');
+    }
+    
+    // 원격 스트림 정리
+    if (remoteStream) {
+      remoteStream.getTracks().forEach(track => {
+        track.stop();
+        console.log('원격 트랙 정지:', track.kind);
+      });
     }
     setRemoteStream(null);
-  }, []);
+    setIsScreenSharing(false);
+    
+    console.log('WebRTC 상태 완전 초기화 완료');
+  }, [remoteStream]);
 
   // Initialize enhanced media stream and peer connection
   useEffect(() => {
@@ -451,6 +483,7 @@ export function useWebRTC(): UseWebRTCReturn {
     toggleAudio,
     toggleScreenShare,
     disconnect,
+    initializePeerConnection, // 재매칭을 위한 피어 연결 재초기화 함수 노출
     get onIceCandidate() { return onIceCandidateRef.current; },
     set onIceCandidate(callback) { onIceCandidateRef.current = callback; },
     get onRemoteStream() { return onRemoteStreamRef.current; },
