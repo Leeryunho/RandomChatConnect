@@ -55,11 +55,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
               joinedAt: new Date(),
             };
 
-            // 초고속 매칭 시스템 - 즉시 매치 찾기
+            // 매치 찾기
             const match = storage.findMatch(queueUser);
             
             if (match) {
-              // 즉시 매치 생성 및 연결!
+              // 매치 생성
               const connection: ActiveConnection = {
                 user1: userId,
                 user2: match.userId,
@@ -68,44 +68,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
               
               storage.addActiveConnection(connection);
               
-              // 동시 알림 전송 (지연 없음)
+              // 양방향 알림 전송
               const userSocket = connections.get(socketId);
               const matchSocket = connections.get(match.socketId);
               
-              console.log(`LIGHTNING MATCH: ${userId} <-> ${match.userId} - INSTANT CONNECTION!`);
+              console.log(`매치 성공: ${userId} <-> ${match.userId}`);
               
-              // 즉시 매치 알림 전송
-              const matchData1 = JSON.stringify({
-                type: 'match_found',
-                data: { 
-                  peerId: match.userId, 
-                  isInitiator: true,
-                  onlineCount: onlineUsers.size
-                }
-              });
-              
-              const matchData2 = JSON.stringify({
-                type: 'match_found',
-                data: { 
-                  peerId: userId, 
-                  isInitiator: false,
-                  onlineCount: onlineUsers.size
-                }
-              });
-              
-              // 병렬 전송으로 최대 속도
               if (userSocket && userSocket.readyState === WebSocket.OPEN) {
-                userSocket.send(matchData1);
+                userSocket.send(JSON.stringify({
+                  type: 'match_found',
+                  data: { 
+                    peerId: match.userId, 
+                    isInitiator: true,
+                    onlineCount: onlineUsers.size
+                  }
+                }));
               }
               
               if (matchSocket && matchSocket.readyState === WebSocket.OPEN) {
-                matchSocket.send(matchData2);
+                matchSocket.send(JSON.stringify({
+                  type: 'match_found',
+                  data: { 
+                    peerId: userId, 
+                    isInitiator: false,
+                    onlineCount: onlineUsers.size
+                  }
+                }));
               }
             } else {
-              // 큐에 추가 (최적화된 대기)
+              // 큐에 추가
               storage.addToQueue(queueUser);
               
-              console.log(`FAST QUEUE: User ${userId} added. Queue: ${storage.getQueueSize()}`);
+              console.log(`큐 대기: ${userId}, 큐 크기: ${storage.getQueueSize()}`);
               
               if (ws.readyState === WebSocket.OPEN) {
                 ws.send(JSON.stringify({

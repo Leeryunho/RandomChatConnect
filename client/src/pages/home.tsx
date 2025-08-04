@@ -110,7 +110,7 @@ export default function Home() {
         break;
 
       case 'peer_disconnected':
-        console.log('Peer disconnected - starting auto re-matching');
+        console.log('상대방 연결 해제 - 자동 재매칭 시작');
         
         // 상태 정리
         webrtc.disconnect();
@@ -121,19 +121,16 @@ export default function Home() {
         
         // 자동 재매칭 시작
         if (lastMatchingPrefs) {
-          console.log('Auto re-matching with saved preferences');
+          console.log('저장된 설정으로 자동 재매칭:', lastMatchingPrefs);
           setAppState('matching');
-          
-          setTimeout(() => {
-            sendMessage({
-              type: 'join_queue',
-              data: { 
-                myGender: lastMatchingPrefs.myGender, 
-                targetGender: lastMatchingPrefs.targetGender, 
-                userId 
-              }
-            });
-          }, 500);
+          sendMessage({
+            type: 'join_queue',
+            data: { 
+              myGender: lastMatchingPrefs.myGender, 
+              targetGender: lastMatchingPrefs.targetGender, 
+              userId 
+            }
+          });
         } else {
           setAppState('gender-selection');
         }
@@ -195,7 +192,9 @@ export default function Home() {
 
   const handleStartMatching = useCallback((myGender: 'male' | 'female', targetGender: 'male' | 'female' | 'any') => {
     // Store preferences for next matching
-    setLastMatchingPrefs({ myGender, targetGender });
+    const prefs = { myGender, targetGender };
+    setLastMatchingPrefs(prefs);
+    console.log('매칭 설정 저장:', prefs);
     setAppState('matching');
     sendMessage({
       type: 'join_queue',
@@ -212,7 +211,7 @@ export default function Home() {
   }, [sendMessage, userId]);
 
   const handleNextUser = useCallback(() => {
-    console.log('REMATCH: Starting next user matching');
+    console.log('재매칭 시작:', { lastMatchingPrefs, currentPeerId });
     
     // 현재 연결 해제 알림
     if (currentPeerId) {
@@ -229,23 +228,20 @@ export default function Home() {
     setIsInitiator(false);
     setChatMessages([]);
     
-    // 재매칭 시작
+    // 재매칭 즉시 시작
     if (lastMatchingPrefs) {
-      console.log('REMATCH: Re-matching with saved preferences');
+      console.log('저장된 설정으로 재매칭:', lastMatchingPrefs);
       setAppState('matching');
-      
-      // 약간의 지연 후 큐 참여
-      setTimeout(() => {
-        sendMessage({
-          type: 'join_queue',
-          data: { 
-            myGender: lastMatchingPrefs.myGender, 
-            targetGender: lastMatchingPrefs.targetGender, 
-            userId 
-          }
-        });
-      }, 100);
+      sendMessage({
+        type: 'join_queue',
+        data: { 
+          myGender: lastMatchingPrefs.myGender, 
+          targetGender: lastMatchingPrefs.targetGender, 
+          userId 
+        }
+      });
     } else {
+      console.log('설정이 없어서 성별 선택으로 이동');
       setAppState('gender-selection');
     }
   }, [currentPeerId, sendMessage, lastMatchingPrefs, userId, webrtc]);
