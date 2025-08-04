@@ -37,14 +37,32 @@ export function VideoChat({
       if (localStream) {
         // Setup main video ref
         if (localVideoRef.current) {
+          console.log('로컬 비디오 설정 시작, 스트림 트랙 수:', localStream.getTracks().length);
+          console.log('비디오 트랙 상태:', localStream.getVideoTracks().map(t => ({ 
+            kind: t.kind, 
+            enabled: t.enabled, 
+            readyState: t.readyState,
+            label: t.label 
+          })));
+          
           localVideoRef.current.srcObject = localStream;
+          localVideoRef.current.muted = true; // 확실한 muted 설정
+          localVideoRef.current.playsInline = true; // 모바일 호환성
+          localVideoRef.current.autoplay = true;
+          
           console.log('Local video ref set with stream');
           
           try {
-            await localVideoRef.current.play();
+            const playPromise = localVideoRef.current.play();
+            await playPromise;
             console.log('Local video playing successfully');
           } catch (e) {
             console.log('Auto-play failed for local video:', e);
+            // 사용자 상호작용 후 재시도
+            localVideoRef.current.muted = true;
+            setTimeout(() => {
+              localVideoRef.current?.play().catch(console.log);
+            }, 1000);
           }
         }
         
