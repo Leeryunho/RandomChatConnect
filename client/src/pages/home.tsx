@@ -33,6 +33,9 @@ export default function Home() {
     myGender: 'male' | 'female';
     targetGender: 'male' | 'female' | 'any';
   } | null>(null);
+  
+  // 타이머 정리를 위한 ref
+  const timeoutRefs = useRef<NodeJS.Timeout[]>([]);
 
   const webrtc = useWebRTC();
   
@@ -46,6 +49,17 @@ export default function Home() {
       console.log('🛡️ [STREAM-PROTECTION] 로컬 스트림 ref에 저장:', webrtc.localStream);
     }
   }, [webrtc.localStream]);
+  
+  // 컴포넌트 언마운트 시 타이머 정리
+  useEffect(() => {
+    return () => {
+      console.log('🧹 [HOME] 컴포넌트 언마운트 - 타이머 정리');
+      timeoutRefs.current.forEach(timeoutId => {
+        clearTimeout(timeoutId);
+      });
+      timeoutRefs.current = [];
+    };
+  }, []);
 
   const [webSocketSendMessage, setWebSocketSendMessage] = useState<((message: any) => void) | null>(null);
 
@@ -80,7 +94,7 @@ export default function Home() {
         webrtc.initializePeerConnection();
         
         // 짧은 지연 후 연결 상태 업데이트
-        setTimeout(() => {
+        const connectTimeout = setTimeout(() => {
           console.log('🎯 [MATCH] 연결 상태를 connecting으로 변경');
           setConnectionStatus('connecting');
           
@@ -99,14 +113,16 @@ export default function Home() {
             })();
           }
         }, 100); // 피어 연결 초기화 완료를 위한 짧은 지연
+        timeoutRefs.current.push(connectTimeout);
         
         // 연결 타임아웃 설정 (더 짧게)
-        setTimeout(() => {
+        const fallbackTimeout = setTimeout(() => {
           if (connectionStatus === 'connecting') {
             console.log('🎯 [MATCH] 연결 타임아웃, 강제로 연결됨 처리');
             setConnectionStatus('connected');
           }
         }, 2000); // 3초 → 2초로 단축
+        timeoutRefs.current.push(fallbackTimeout);
         break;
 
       case 'webrtc_offer':
@@ -120,10 +136,11 @@ export default function Home() {
             data: { answer, targetUserId: data.data.fromUserId }
           });
           // 더 빠른 연결됨 설정
-          setTimeout(() => {
+          const answerTimeout = setTimeout(() => {
             console.log('📨 [OFFER] 연결 완료 처리');
             setConnectionStatus('connected');
           }, 200); // 500ms → 200ms로 단축
+          timeoutRefs.current.push(answerTimeout);
         }
         break;
 
@@ -276,7 +293,7 @@ export default function Home() {
       setAppState('matching');
       
       // WebRTC 정리 시간 확보 후 큐 참여
-      setTimeout(() => {
+      const rejoinTimeout = setTimeout(() => {
         // 새로운 피어 연결 초기화 후 큐 참여
         console.log('피어 연결 재초기화');
         webrtc.initializePeerConnection();
@@ -291,6 +308,7 @@ export default function Home() {
           }
         });
       }, 300); // WebRTC 정리 및 초기화 시간 확보
+      timeoutRefs.current.push(rejoinTimeout);
     } else {
       console.log('매칭 설정이 없음 - 성별 선택으로 이동');
       setAppState('gender-selection');
@@ -468,3 +486,6 @@ export default function Home() {
     </div>
   );
 }
+
+// 컴포넌트 언마운트 시 타이머 정리
+Home.displayName = 'Home';
