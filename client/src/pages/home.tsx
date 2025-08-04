@@ -434,20 +434,6 @@ export default function Home() {
         onNextUser={handleNextUser}
         onReportUser={handleReportUser}
       />
-      
-      {/* 실시간 디버깅 패널 */}
-      <div className="fixed bottom-20 right-4 bg-black/90 text-white p-3 rounded text-sm max-w-xs z-50 font-mono">
-        <div className="text-yellow-400 font-bold mb-1">디버그 정보:</div>
-        <div>로컬스트림: {webrtc.localStream ? '✅ 있음' : '❌ 없음'}</div>
-        <div>비디오트랙: {webrtc.localStream?.getVideoTracks().length || 0}개</div>
-        <div>비디오활성: {webrtc.localStream?.getVideoTracks()[0]?.enabled ? '✅ 예' : '❌ 아니오'}</div>
-        <div>트랙상태: {webrtc.localStream?.getVideoTracks()[0]?.readyState || '없음'}</div>
-        <div>앱상태: {appState}</div>
-        <div>연결상태: {connectionStatus}</div>
-        <div className="mt-2 text-xs text-gray-300">
-          검은화면이면 위 정보를 확인하세요
-        </div>
-      </div>
 
       {/* Bottom Control Panel */}
       <footer className="relative z-20 p-3 sm:p-6">
