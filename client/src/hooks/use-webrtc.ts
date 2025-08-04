@@ -373,27 +373,19 @@ export function useWebRTC(): UseWebRTCReturn {
   }, [isScreenSharing, localStream]);
 
   const disconnect = useCallback(() => {
-    console.log('WebRTC 완전 정리 시작');
+    console.log('WebRTC 피어 연결 정리 시작 (로컬 스트림 유지)');
     
-    // 피어 연결 완전 정리
+    // 피어 연결만 정리 (로컬 스트림은 유지)
     if (peerConnection.current) {
       console.log('피어 연결 상태:', peerConnection.current.connectionState);
       
-      // 모든 트랙 정리
-      peerConnection.current.getSenders().forEach(sender => {
-        if (sender.track) {
-          console.log('발신 트랙 정리:', sender.track.kind);
-          peerConnection.current!.removeTrack(sender);
-        }
-      });
-      
-      // 연결 닫기
+      // 피어 연결 닫기 (발신 트랙은 제거하지 않음 - 로컬 스트림 유지를 위해)
       peerConnection.current.close();
       peerConnection.current = null;
-      console.log('피어 연결 완전 정리 완료');
+      console.log('피어 연결 정리 완료 (로컬 스트림 유지됨)');
     }
     
-    // 원격 스트림 정리
+    // 원격 스트림만 정리 (로컬 스트림은 그대로 유지)
     if (remoteStream) {
       remoteStream.getTracks().forEach(track => {
         track.stop();
@@ -403,7 +395,7 @@ export function useWebRTC(): UseWebRTCReturn {
     setRemoteStream(null);
     setIsScreenSharing(false);
     
-    console.log('WebRTC 상태 완전 초기화 완료');
+    console.log('원격 연결 정리 완료, 로컬 스트림은 유지됨');
   }, [remoteStream]);
 
   // Initialize enhanced media stream and peer connection
