@@ -148,4 +148,12 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+// Import database storage for scalability
+import { DatabaseStorage } from './database-storage';
+
+// Choose storage implementation based on environment  
+export const storage: IStorage = process.env.DATABASE_URL 
+  ? new DatabaseStorage() 
+  : new MemStorage();
+
+console.log(`🚀 Using ${process.env.DATABASE_URL ? 'Database' : 'Memory'} storage for scalability`);
