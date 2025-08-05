@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
+import { DatabaseStorage } from "./database-storage";
 import { wsMessageSchema, type QueueUser, type ActiveConnection } from "@shared/schema";
 import { nanoid } from "nanoid";
 
@@ -55,61 +56,106 @@ export async function registerRoutes(app: Express): Promise<Server> {
               joinedAt: new Date(),
             };
 
-            // 매치 찾기
-            const match = storage.findMatch(queueUser);
-            
-            if (match) {
-              // 매치 생성
-              const connection: ActiveConnection = {
-                user1: userId,
-                user2: match.userId,
-                startedAt: new Date(),
-              };
+            // Enhanced database matching system
+            if (storage instanceof DatabaseStorage) {
+              await storage.findMatchEnhanced(queueUser, (match) => {
+                // 매치 생성
+                const connection: ActiveConnection = {
+                  user1: userId,
+                  user2: match.userId,
+                  startedAt: new Date(),
+                };
+                
+                storage.addActiveConnection(connection);
+                
+                // 양방향 알림 전송
+                const userSocket = connections.get(socketId);
+                const matchSocket = connections.get(match.socketId);
+                
+                console.log(`💫 Enhanced 매치 성공: ${userId} <-> ${match.userId}`);
+                
+                if (userSocket && userSocket.readyState === WebSocket.OPEN) {
+                  userSocket.send(JSON.stringify({
+                    type: 'match_found',
+                    data: { 
+                      peerId: match.userId, 
+                      isInitiator: true,
+                      onlineCount: onlineUsers.size
+                    }
+                  }));
+                }
+                
+                if (matchSocket && matchSocket.readyState === WebSocket.OPEN) {
+                  matchSocket.send(JSON.stringify({
+                    type: 'match_found',
+                    data: { 
+                      peerId: userId, 
+                      isInitiator: false,
+                      onlineCount: onlineUsers.size
+                    }
+                  }));
+                }
+              });
               
-              storage.addActiveConnection(connection);
-              
-              // 양방향 알림 전송
-              const userSocket = connections.get(socketId);
-              const matchSocket = connections.get(match.socketId);
-              
-              console.log(`매치 성공: ${userId} <-> ${match.userId}`);
-              
-              if (userSocket && userSocket.readyState === WebSocket.OPEN) {
-                userSocket.send(JSON.stringify({
-                  type: 'match_found',
-                  data: { 
-                    peerId: match.userId, 
-                    isInitiator: true,
-                    onlineCount: onlineUsers.size
-                  }
-                }));
-              }
-              
-              if (matchSocket && matchSocket.readyState === WebSocket.OPEN) {
-                matchSocket.send(JSON.stringify({
-                  type: 'match_found',
-                  data: { 
-                    peerId: userId, 
-                    isInitiator: false,
-                    onlineCount: onlineUsers.size
-                  }
-                }));
-              }
-            } else {
-              // 큐에 추가
+              // If no match found, add to queue  
               storage.addToQueue(queueUser);
+            } else {
+              // Fallback to memory-based matching
+              const match = storage.findMatch(queueUser);
               
-              console.log(`큐 대기: ${userId}, 큐 크기: ${storage.getQueueSize()}`);
-              
-              if (ws.readyState === WebSocket.OPEN) {
-                ws.send(JSON.stringify({
-                  type: 'queue_joined',
-                  data: { 
-                    position: storage.getQueueSize(),
-                    onlineCount: onlineUsers.size,
-                    waitingInQueue: storage.getQueueSize()
-                  }
-                }));
+              if (match) {
+                // 매치 생성
+                const connection: ActiveConnection = {
+                  user1: userId,
+                  user2: match.userId,
+                  startedAt: new Date(),
+                };
+                
+                storage.addActiveConnection(connection);
+                
+                // 양방향 알림 전송
+                const userSocket = connections.get(socketId);
+                const matchSocket = connections.get(match.socketId);
+                
+                console.log(`매치 성공: ${userId} <-> ${match.userId}`);
+                
+                if (userSocket && userSocket.readyState === WebSocket.OPEN) {
+                  userSocket.send(JSON.stringify({
+                    type: 'match_found',
+                    data: { 
+                      peerId: match.userId, 
+                      isInitiator: true,
+                      onlineCount: onlineUsers.size
+                    }
+                  }));
+                }
+                
+                if (matchSocket && matchSocket.readyState === WebSocket.OPEN) {
+                  matchSocket.send(JSON.stringify({
+                    type: 'match_found',
+                    data: { 
+                      peerId: userId, 
+                      isInitiator: false,
+                      onlineCount: onlineUsers.size
+                    }
+                  }));
+                }
+              } else {
+                // 큐에 추가
+                storage.addToQueue(queueUser);
+                
+                console.log(`큐 대기: ${userId}, 큐 크기: ${storage.getQueueSize()}`);
+                
+                if (ws.readyState === WebSocket.OPEN) {
+                  ws.send(JSON.stringify({
+                    type: 'queue_joined',
+                    data: { 
+                      position: storage.getQueueSize(),
+                      onlineCount: onlineUsers.size,
+                      waitingInQueue: storage.getQueueSize()
+                    }
+                  }));
+                }
               }
             }
             
