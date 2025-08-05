@@ -22,6 +22,7 @@ This is a full-stack video chat application built with React, Express, and WebRT
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
+Infrastructure concerns: User is aware that scaling beyond 300 concurrent users requires paid upgrades.
 
 ## System Architecture
 
