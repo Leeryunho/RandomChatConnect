@@ -7,6 +7,11 @@ import {
   matchingQueue, 
   activeConnections,
   serverStats,
+  chatMessages,
+  userReports,
+  userProfiles,
+  friendships,
+  contentFilterLogs,
   type User, 
   type InsertUser, 
   type ChatSession, 
@@ -15,6 +20,16 @@ import {
   type InsertMatchingQueueEntry,
   type DatabaseActiveConnection,
   type InsertActiveConnection,
+  type ChatMessage,
+  type InsertChatMessage,
+  type UserReport,
+  type InsertUserReport,
+  type UserProfile,
+  type InsertUserProfile,
+  type Friendship,
+  type InsertFriendship,
+  type ContentFilterLog,
+  type InsertContentFilterLog,
   type QueueUser,
   type ActiveConnection
 } from '@shared/schema';
@@ -246,10 +261,189 @@ export class DatabaseStorage implements IStorage {
       .limit(limit);
   }
 
+  // 1. 채팅 메시지 히스토리 저장
+  async saveChatMessage(message: InsertChatMessage): Promise<ChatMessage> {
+    // 기본 텍스트 필터링 적용
+    const filteredMessage = await this.filterTextContent(message.message, message.senderId);
+    
+    const result = await db.insert(chatMessages).values({
+      ...message,
+      message: filteredMessage.content,
+      isFiltered: filteredMessage.isFiltered,
+      filterReason: filteredMessage.reason
+    }).returning();
+    
+    return result[0];
+  }
+
+  async getChatHistory(sessionId: number, limit: number = 50): Promise<ChatMessage[]> {
+    return await db.select()
+      .from(chatMessages)
+      .where(eq(chatMessages.sessionId, sessionId))
+      .orderBy(desc(chatMessages.timestamp))
+      .limit(limit);
+  }
+
+  // 2. 신고 시스템
+  async createUserReport(report: InsertUserReport): Promise<UserReport> {
+    const result = await db.insert(userReports).values(report).returning();
+    console.log(`🚨 사용자 신고 접수: ${report.reporterId} → ${report.reportedUserId} (${report.reason})`);
+    return result[0];
+  }
+
+  async getUserReports(userId: string): Promise<UserReport[]> {
+    return await db.select()
+      .from(userReports)
+      .where(eq(userReports.reportedUserId, userId))
+      .orderBy(desc(userReports.timestamp));
+  }
+
+  async updateReportStatus(reportId: number, status: string, reviewedBy: string): Promise<void> {
+    await db.update(userReports)
+      .set({ 
+        status, 
+        reviewedBy, 
+        reviewedAt: new Date() 
+      })
+      .where(eq(userReports.id, reportId));
+  }
+
+  // 3. 사용자 프로필 기능
+  async createUserProfile(profile: InsertUserProfile): Promise<UserProfile> {
+    const result = await db.insert(userProfiles).values(profile).returning();
+    return result[0];
+  }
+
+  async getUserProfile(userId: string): Promise<UserProfile | null> {
+    const result = await db.select()
+      .from(userProfiles)
+      .where(eq(userProfiles.userId, userId))
+      .limit(1);
+    return result[0] || null;
+  }
+
+  async updateUserProfile(userId: string, updates: Partial<InsertUserProfile>): Promise<void> {
+    await db.update(userProfiles)
+      .set({ ...updates, lastActive: new Date() })
+      .where(eq(userProfiles.userId, userId));
+  }
+
+  // 4. 친구 시스템
+  async sendFriendRequest(requesterId: string, receiverId: string): Promise<Friendship> {
+    const result = await db.insert(friendships).values({
+      requesterId,
+      receiverId,
+      status: 'pending'
+    }).returning();
+    
+    console.log(`👥 친구 요청: ${requesterId} → ${receiverId}`);
+    return result[0];
+  }
+
+  async respondToFriendRequest(requestId: number, status: 'accepted' | 'rejected'): Promise<void> {
+    await db.update(friendships)
+      .set({ 
+        status, 
+        respondedAt: new Date() 
+      })
+      .where(eq(friendships.id, requestId));
+  }
+
+  async getFriends(userId: string): Promise<Friendship[]> {
+    return await db.select()
+      .from(friendships)
+      .where(
+        and(
+          sql`(${friendships.requesterId} = ${userId} OR ${friendships.receiverId} = ${userId})`,
+          eq(friendships.status, 'accepted')
+        )
+      );
+  }
+
+  // 5. 콘텐츠 필터링 시스템
+  private async filterTextContent(content: string, userId: string): Promise<{
+    content: string;
+    isFiltered: boolean;
+    reason?: string;
+  }> {
+    const profanityWords = ['욕설1', '욕설2', '비속어1', '비속어2']; // 실제로는 더 포괄적인 목록 사용
+    const personalInfoPattern = /\b\d{3}-\d{3,4}-\d{4}\b|\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/g;
+    
+    let filteredContent = content;
+    let isFiltered = false;
+    let reason = '';
+    
+    // 욕설 필터링
+    for (const word of profanityWords) {
+      if (content.includes(word)) {
+        filteredContent = filteredContent.replace(new RegExp(word, 'gi'), '***');
+        isFiltered = true;
+        reason = 'profanity';
+      }
+    }
+    
+    // 개인정보 필터링
+    if (personalInfoPattern.test(content)) {
+      filteredContent = filteredContent.replace(personalInfoPattern, '***');
+      isFiltered = true;
+      reason = reason ? `${reason}, personal_info` : 'personal_info';
+    }
+    
+    // 필터링 로그 저장
+    if (isFiltered) {
+      await this.logContentFilter({
+        userId,
+        contentType: 'text',
+        content,
+        filterType: reason,
+        riskScore: '0.8',
+        action: 'filtered'
+      });
+    }
+    
+    return { content: filteredContent, isFiltered, reason };
+  }
+
+  private async logContentFilter(log: InsertContentFilterLog): Promise<void> {
+    await db.insert(contentFilterLogs).values(log);
+    console.log(`🛡️ 콘텐츠 필터링: ${log.userId} - ${log.filterType}`);
+  }
+
+  // 통계 대시보드용 데이터 조회
+  async getFilteringStats(days: number = 7): Promise<any> {
+    const daysAgo = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+    
+    const stats = await db.select({
+      filterType: contentFilterLogs.filterType,
+      count: sql<number>`count(*)`
+    })
+    .from(contentFilterLogs)
+    .where(sql`${contentFilterLogs.timestamp} > ${daysAgo}`)
+    .groupBy(contentFilterLogs.filterType);
+    
+    return stats;
+  }
+
+  async getReportStats(days: number = 7): Promise<any> {
+    const daysAgo = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+    
+    const stats = await db.select({
+      reason: userReports.reason,
+      status: userReports.status,
+      count: sql<number>`count(*)`
+    })
+    .from(userReports)
+    .where(sql`${userReports.timestamp} > ${daysAgo}`)
+    .groupBy(userReports.reason, userReports.status);
+    
+    return stats;
+  }
+
   // Cleanup old records
   async cleanupOldRecords(): Promise<void> {
     const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
     const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const oneWeekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
     
     // Remove stale queue entries (older than 1 hour)
     await db.delete(matchingQueue)
@@ -258,6 +452,10 @@ export class DatabaseStorage implements IStorage {
     // Remove old server stats (older than 1 day)
     await db.delete(serverStats)
       .where(sql`${serverStats.timestamp} < ${oneDayAgo}`);
+      
+    // Remove old content filter logs (older than 1 week)
+    await db.delete(contentFilterLogs)
+      .where(sql`${contentFilterLogs.timestamp} < ${oneWeekAgo}`);
     
     console.log('Old records cleaned up');
   }

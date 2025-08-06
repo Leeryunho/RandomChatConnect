@@ -4,6 +4,7 @@ import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import { DatabaseStorage } from "./database-storage";
 import { wsMessageSchema, type QueueUser, type ActiveConnection } from "@shared/schema";
+import express from "express";
 import { nanoid } from "nanoid";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -261,27 +262,174 @@ export async function registerRoutes(app: Express): Promise<Server> {
           case 'report_user': {
             const { reportedUserId, reporterUserId, reason } = validatedMessage.data;
             
-            console.log(`User ${reporterUserId} reported user ${reportedUserId}${reason ? ` for: ${reason}` : ''}`);
-            
-            // Send confirmation to reporter
-            ws.send(JSON.stringify({
-              type: 'report_submitted',
-              data: { message: '신고가 접수되었습니다.' }
-            }));
+            // 데이터베이스 기반 신고 시스템
+            if (storage instanceof DatabaseStorage) {
+              try {
+                await storage.createUserReport({
+                  reporterId: reporterUserId,
+                  reportedUserId,
+                  reason: reason || '부적절한 행위',
+                  description: `WebSocket을 통한 신고 접수`
+                });
+                
+                console.log(`🚨 신고 접수 완료: ${reporterUserId} → ${reportedUserId} (${reason})`);
+                
+                // Send confirmation to reporter
+                ws.send(JSON.stringify({
+                  type: 'report_submitted',
+                  data: { 
+                    success: true,
+                    message: '신고가 성공적으로 접수되었습니다. 검토 후 조치하겠습니다.'
+                  }
+                }));
+              } catch (error) {
+                console.error('신고 접수 오류:', error);
+                ws.send(JSON.stringify({
+                  type: 'report_submitted',
+                  data: { 
+                    success: false,
+                    message: '신고 접수 중 오류가 발생했습니다.'
+                  }
+                }));
+              }
+            } else {
+              console.log(`User ${reporterUserId} reported user ${reportedUserId}${reason ? ` for: ${reason}` : ''}`);
+              
+              // Send confirmation to reporter
+              ws.send(JSON.stringify({
+                type: 'report_submitted',
+                data: { message: '신고가 접수되었습니다.' }
+              }));
+            }
             
             break;
           }
 
           case 'chat_message': {
-            const { message, targetUserId } = validatedMessage.data;
-            const targetSocketId = userSockets.get(targetUserId);
-            const targetSocket = targetSocketId ? connections.get(targetSocketId) : null;
+            const { message, targetUserId, sessionId } = validatedMessage.data;
+            const senderId = getUserIdBySocket(socketId);
             
-            if (targetSocket && targetSocket.readyState === WebSocket.OPEN) {
-              targetSocket.send(JSON.stringify({
-                type: 'chat_message',
-                data: { message, fromUserId: getUserIdBySocket(socketId) }
-              }));
+            // 데이터베이스 기반 채팅 메시지 저장 및 필터링
+            if (storage instanceof DatabaseStorage && sessionId) {
+              try {
+                const savedMessage = await storage.saveChatMessage({
+                  sessionId,
+                  senderId,
+                  receiverId: targetUserId,
+                  message
+                });
+                
+                console.log(`💬 채팅 메시지 저장: ${senderId} → ${targetUserId}${savedMessage.isFiltered ? ' (필터링됨)' : ''}`);
+                
+                // Send filtered message to target
+                const targetSocketId = userSockets.get(targetUserId);
+                const targetSocket = targetSocketId ? connections.get(targetSocketId) : null;
+                
+                if (targetSocket && targetSocket.readyState === WebSocket.OPEN) {
+                  targetSocket.send(JSON.stringify({
+                    type: 'chat_message',
+                    data: { 
+                      message: savedMessage.message, // 필터링된 메시지
+                      fromUserId: senderId,
+                      timestamp: savedMessage.timestamp,
+                      isFiltered: savedMessage.isFiltered
+                    }
+                  }));
+                }
+              } catch (error) {
+                console.error('채팅 메시지 저장 오류:', error);
+                // Fallback to direct send
+                const targetSocketId = userSockets.get(targetUserId);
+                const targetSocket = targetSocketId ? connections.get(targetSocketId) : null;
+                
+                if (targetSocket && targetSocket.readyState === WebSocket.OPEN) {
+                  targetSocket.send(JSON.stringify({
+                    type: 'chat_message',
+                    data: { message, fromUserId: senderId }
+                  }));
+                }
+              }
+            } else {
+              // Fallback for memory storage
+              const targetSocketId = userSockets.get(targetUserId);
+              const targetSocket = targetSocketId ? connections.get(targetSocketId) : null;
+              
+              if (targetSocket && targetSocket.readyState === WebSocket.OPEN) {
+                targetSocket.send(JSON.stringify({
+                  type: 'chat_message',
+                  data: { message, fromUserId: senderId }
+                }));
+              }
+            }
+            break;
+          }
+
+          case 'send_friend_request': {
+            const { targetUserId } = validatedMessage.data;
+            const requesterId = getUserIdBySocket(socketId);
+            
+            if (storage instanceof DatabaseStorage) {
+              try {
+                await storage.sendFriendRequest(requesterId, targetUserId);
+                
+                const targetSocketId = userSockets.get(targetUserId);
+                const targetSocket = targetSocketId ? connections.get(targetSocketId) : null;
+                
+                if (targetSocket && targetSocket.readyState === WebSocket.OPEN) {
+                  targetSocket.send(JSON.stringify({
+                    type: 'friend_request_received',
+                    data: { 
+                      fromUserId: requesterId,
+                      timestamp: new Date().toISOString()
+                    }
+                  }));
+                }
+                
+                if (ws.readyState === WebSocket.OPEN) {
+                  ws.send(JSON.stringify({
+                    type: 'friend_request_sent',
+                    data: { success: true }
+                  }));
+                }
+              } catch (error) {
+                console.error('친구 요청 오류:', error);
+                if (ws.readyState === WebSocket.OPEN) {
+                  ws.send(JSON.stringify({
+                    type: 'error',
+                    data: { message: '친구 요청을 보낼 수 없습니다.' }
+                  }));
+                }
+              }
+            }
+            break;
+          }
+
+          case 'respond_friend_request': {
+            const { requestId, response } = validatedMessage.data;
+            
+            if (storage instanceof DatabaseStorage) {
+              try {
+                await storage.respondToFriendRequest(requestId, response);
+                
+                if (ws.readyState === WebSocket.OPEN) {
+                  ws.send(JSON.stringify({
+                    type: 'friend_request_responded',
+                    data: { 
+                      requestId, 
+                      response,
+                      success: true 
+                    }
+                  }));
+                }
+              } catch (error) {
+                console.error('친구 요청 응답 오류:', error);
+                if (ws.readyState === WebSocket.OPEN) {
+                  ws.send(JSON.stringify({
+                    type: 'error',
+                    data: { message: '친구 요청에 응답할 수 없습니다.' }
+                  }));
+                }
+              }
             }
             break;
           }
@@ -384,6 +532,143 @@ export async function registerRoutes(app: Express): Promise<Server> {
     // Broadcast current status
     broadcastOnlineCount();
   }, 30000); // Every 30 seconds
+
+  // 새로운 기능들을 위한 REST API 엔드포인트
+  app.get('/api/admin/stats', async (req, res) => {
+    if (storage instanceof DatabaseStorage) {
+      try {
+        const [filteringStats, reportStats, serverStats] = await Promise.all([
+          storage.getFilteringStats(7), // 최근 7일
+          storage.getReportStats(7),
+          storage.getServerStats(100)
+        ]);
+        
+        res.json({
+          filtering: filteringStats,
+          reports: reportStats,
+          server: serverStats
+        });
+      } catch (error) {
+        console.error('통계 조회 오류:', error);
+        res.status(500).json({ error: '통계 데이터를 가져올 수 없습니다.' });
+      }
+    } else {
+      res.json({ 
+        message: '데이터베이스 기반 저장소가 필요합니다.',
+        filtering: [],
+        reports: [],
+        server: []
+      });
+    }
+  });
+
+  // 사용자 프로필 API
+  app.get('/api/users/:userId/profile', async (req, res) => {
+    if (storage instanceof DatabaseStorage) {
+      try {
+        const profile = await storage.getUserProfile(req.params.userId);
+        if (profile) {
+          res.json(profile);
+        } else {
+          res.status(404).json({ error: '프로필을 찾을 수 없습니다.' });
+        }
+      } catch (error) {
+        console.error('프로필 조회 오류:', error);
+        res.status(500).json({ error: '프로필을 가져올 수 없습니다.' });
+      }
+    } else {
+      res.status(503).json({ error: '데이터베이스 기반 저장소가 필요합니다.' });
+    }
+  });
+
+  app.post('/api/users/:userId/profile', express.json(), async (req, res) => {
+    if (storage instanceof DatabaseStorage) {
+      try {
+        const { displayName, bio, age, location, interests } = req.body;
+        
+        const existingProfile = await storage.getUserProfile(req.params.userId);
+        
+        if (existingProfile) {
+          await storage.updateUserProfile(req.params.userId, {
+            displayName,
+            bio, 
+            age,
+            location,
+            interests
+          });
+          res.json({ message: '프로필이 업데이트되었습니다.' });
+        } else {
+          await storage.createUserProfile({
+            userId: req.params.userId,
+            displayName,
+            bio,
+            age,
+            location,
+            interests
+          });
+          res.json({ message: '프로필이 생성되었습니다.' });
+        }
+      } catch (error) {
+        console.error('프로필 저장 오류:', error);
+        res.status(500).json({ error: '프로필을 저장할 수 없습니다.' });
+      }
+    } else {
+      res.status(503).json({ error: '데이터베이스 기반 저장소가 필요합니다.' });
+    }
+  });
+
+  // 채팅 히스토리 API
+  app.get('/api/chat/:sessionId/history', async (req, res) => {
+    if (storage instanceof DatabaseStorage) {
+      try {
+        const sessionId = parseInt(req.params.sessionId);
+        const limit = parseInt(req.query.limit as string) || 50;
+        
+        const messages = await storage.getChatHistory(sessionId, limit);
+        res.json(messages);
+      } catch (error) {
+        console.error('채팅 히스토리 조회 오류:', error);
+        res.status(500).json({ error: '채팅 히스토리를 가져올 수 없습니다.' });
+      }
+    } else {
+      res.status(503).json({ error: '데이터베이스 기반 저장소가 필요합니다.' });
+    }
+  });
+
+  // 친구 목록 API
+  app.get('/api/users/:userId/friends', async (req, res) => {
+    if (storage instanceof DatabaseStorage) {
+      try {
+        const friends = await storage.getFriends(req.params.userId);
+        res.json(friends);
+      } catch (error) {
+        console.error('친구 목록 조회 오류:', error);
+        res.status(500).json({ error: '친구 목록을 가져올 수 없습니다.' });
+      }
+    } else {
+      res.status(503).json({ error: '데이터베이스 기반 저장소가 필요합니다.' });
+    }
+  });
+
+  // 신고 내역 API  
+  app.get('/api/admin/reports', async (req, res) => {
+    if (storage instanceof DatabaseStorage) {
+      try {
+        const userId = req.query.userId as string;
+        if (userId) {
+          const reports = await storage.getUserReports(userId);
+          res.json(reports);
+        } else {
+          res.status(400).json({ error: 'userId가 필요합니다.' });
+        }
+      } catch (error) {
+        console.error('신고 내역 조회 오류:', error);
+        res.status(500).json({ error: '신고 내역을 가져올 수 없습니다.' });
+      }
+    } else {
+      res.status(503).json({ error: '데이터베이스 기반 저장소가 필요합니다.' });
+    }
+  });
 
   return httpServer;
 }
