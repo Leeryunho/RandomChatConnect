@@ -37,10 +37,23 @@ interface AdminStats {
   }>;
 }
 
-export function AdminDashboard() {
+interface AdminDashboardProps {
+  adminKey?: string | null;
+}
+
+export function AdminDashboard({ adminKey }: AdminDashboardProps) {
   const { data: stats, isLoading, error, refetch } = useQuery<AdminStats>({
     queryKey: ['/api/admin/stats'],
     refetchInterval: 30000, // 30초마다 갱신
+    queryFn: async () => {
+      const response = await fetch('/api/admin/stats', {
+        headers: adminKey ? { 'Authorization': adminKey } : {}
+      });
+      if (!response.ok) {
+        throw new Error('관리자 권한이 필요합니다');
+      }
+      return response.json();
+    },
   });
 
   if (isLoading) {
