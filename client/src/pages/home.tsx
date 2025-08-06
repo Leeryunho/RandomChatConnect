@@ -576,14 +576,14 @@ export default function Home() {
                     <CardHeader>
                       <CardTitle>관리자 인증 필요</CardTitle>
                       <CardDescription>
-                        관리자 대시보드에 접근하려면 비밀번호를 입력하세요
+                        승인된 관리자만 접근할 수 있습니다
                       </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                       <div className="flex gap-2">
                         <input
                           type="password"
-                          placeholder="관리자 비밀번호"
+                          placeholder="관리자 인증 코드"
                           className="flex-1 px-3 py-2 border rounded-md"
                           onKeyPress={async (e) => {
                             if (e.key === 'Enter') {
@@ -660,12 +660,11 @@ export default function Home() {
                         </Button>
                       </div>
                       <div className="text-sm text-muted-foreground">
-                        <p><strong>힌트:</strong> 개발용 비밀번호 - 0316</p>
-                        <p className="text-blue-600 mt-2">
+                        <p className="text-blue-600">
                           🔒 인증 후 이 브라우저 세션에서만 관리자 권한이 활성화됩니다
                         </p>
                         <p className="text-sm text-muted-foreground mt-1">
-                          사용자 ID: {userId}
+                          세션 ID: {userId.substring(0, 8)}...
                         </p>
                       </div>
                     </CardContent>

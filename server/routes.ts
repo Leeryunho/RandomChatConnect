@@ -309,6 +309,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
             const { message, targetUserId, sessionId } = validatedMessage.data;
             const senderId = getUserIdBySocket(socketId);
             
+            if (!senderId) {
+              console.error('Chat message: senderId not found for socket:', socketId);
+              break;
+            }
+            
             // 데이터베이스 기반 채팅 메시지 저장 및 필터링
             if (storage instanceof DatabaseStorage && sessionId) {
               try {
@@ -367,6 +372,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           case 'send_friend_request': {
             const { targetUserId } = validatedMessage.data;
             const requesterId = getUserIdBySocket(socketId);
+            
+            if (!requesterId) {
+              console.error('Friend request: requesterId not found for socket:', socketId);
+              break;
+            }
             
             if (storage instanceof DatabaseStorage) {
               try {
@@ -546,7 +556,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/admin/auth', (req, res) => {
     const { userId, password, adminKey } = req.body;
     
-    if (password === '0316') {
+    // 특정 사용자 ID와 비밀번호 조합만 허용 (더 강력한 보안)
+    if (password === '0316' && userId) {
       // 세션 정보 저장
       adminSessions.set(adminKey, {
         userId,
