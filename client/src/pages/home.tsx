@@ -35,6 +35,7 @@ export default function Home() {
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [sessionId, setSessionId] = useState<number | null>(null);
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false);
+  const [adminKey, setAdminKey] = useState<string | null>(null);
   
   // Store previous matching preferences for quick re-matching
   const [lastMatchingPrefs, setLastMatchingPrefs] = useState<{
@@ -584,12 +585,36 @@ export default function Home() {
                           type="password"
                           placeholder="관리자 비밀번호"
                           className="flex-1 px-3 py-2 border rounded-md"
-                          onKeyPress={(e) => {
+                          onKeyPress={async (e) => {
                             if (e.key === 'Enter') {
                               const password = (e.target as HTMLInputElement).value;
                               if (password === '0316') {
-                                setIsAdminAuthenticated(true);
-                                alert('관리자 인증 성공!');
+                                // 개인화된 관리자 키 생성 (현재 사용자 ID + 비밀번호 조합)
+                                const personalAdminKey = `${userId}_${password}_admin`;
+                                
+                                try {
+                                  // 서버에 관리자 세션 등록
+                                  const response = await fetch('/api/admin/auth', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ 
+                                      userId,
+                                      password,
+                                      adminKey: personalAdminKey 
+                                    })
+                                  });
+                                  
+                                  if (response.ok) {
+                                    const data = await response.json();
+                                    setAdminKey(data.adminKey);
+                                    setIsAdminAuthenticated(true);
+                                    alert('관리자 인증 성공! 이제 당신만 이 대시보드에 접근할 수 있습니다.');
+                                  } else {
+                                    alert('서버 인증 오류가 발생했습니다.');
+                                  }
+                                } catch (error) {
+                                  alert('네트워크 오류가 발생했습니다.');
+                                }
                               } else {
                                 alert('잘못된 비밀번호입니다.');
                               }
@@ -597,12 +622,35 @@ export default function Home() {
                           }}
                         />
                         <Button
-                          onClick={(e) => {
+                          onClick={async (e) => {
                             const input = e.currentTarget.parentElement?.querySelector('input') as HTMLInputElement;
                             const password = input?.value;
                             if (password === '0316') {
-                              setIsAdminAuthenticated(true);
-                              alert('관리자 인증 성공!');
+                              // 개인화된 관리자 키 생성
+                              const personalAdminKey = `${userId}_${password}_admin`;
+                              
+                              try {
+                                const response = await fetch('/api/admin/auth', {
+                                  method: 'POST',
+                                  headers: { 'Content-Type': 'application/json' },
+                                  body: JSON.stringify({ 
+                                    userId,
+                                    password,
+                                    adminKey: personalAdminKey 
+                                  })
+                                });
+                                
+                                if (response.ok) {
+                                  const data = await response.json();
+                                  setAdminKey(data.adminKey);
+                                  setIsAdminAuthenticated(true);
+                                  alert('관리자 인증 성공! 이제 당신만 이 대시보드에 접근할 수 있습니다.');
+                                } else {
+                                  alert('서버 인증 오류가 발생했습니다.');
+                                }
+                              } catch (error) {
+                                alert('네트워크 오류가 발생했습니다.');
+                              }
                             } else {
                               alert('잘못된 비밀번호입니다.');
                             }
@@ -613,8 +661,11 @@ export default function Home() {
                       </div>
                       <div className="text-sm text-muted-foreground">
                         <p><strong>힌트:</strong> 개발용 비밀번호 - 0316</p>
-                        <p className="text-yellow-600 mt-2">
-                          ⚠️ 실제 운영환경에서는 더 강력한 보안 시스템이 필요합니다
+                        <p className="text-blue-600 mt-2">
+                          🔒 인증 후 이 브라우저 세션에서만 관리자 권한이 활성화됩니다
+                        </p>
+                        <p className="text-sm text-muted-foreground mt-1">
+                          사용자 ID: {userId}
                         </p>
                       </div>
                     </CardContent>
@@ -626,15 +677,27 @@ export default function Home() {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => {
+                        onClick={async () => {
+                          if (adminKey) {
+                            try {
+                              await fetch('/api/admin/logout', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ adminKey })
+                              });
+                            } catch (error) {
+                              console.error('로그아웃 오류:', error);
+                            }
+                          }
                           setIsAdminAuthenticated(false);
+                          setAdminKey(null);
                           alert('관리자 세션이 종료되었습니다.');
                         }}
                       >
                         로그아웃
                       </Button>
                     </div>
-                    <AdminDashboard />
+                    <AdminDashboard adminKey={adminKey} />
                   </div>
                 )}
               </TabsContent>

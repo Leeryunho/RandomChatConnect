@@ -534,15 +534,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
   }, 30000); // Every 30 seconds
 
   // 새로운 기능들을 위한 REST API 엔드포인트
-  // 간단한 관리자 인증 미들웨어
-  const requireAdminAuth = (req: any, res: any, next: any) => {
-    const authHeader = req.headers.authorization;
-    const validTokens = ['0316'];
+  // 관리자 세션 저장소 (메모리 기반, 실제 운영시 Redis 등 사용)
+  const adminSessions = new Map<string, {
+    userId: string;
+    createdAt: Date;
+    lastActivity: Date;
+    ipAddress?: string;
+  }>();
+
+  // 관리자 인증 API
+  app.post('/api/admin/auth', (req, res) => {
+    const { userId, password, adminKey } = req.body;
     
-    if (!authHeader || !validTokens.includes(authHeader)) {
-      // 클라이언트에서 비밀번호 체크를 하므로 여기서는 단순 체크
-      // 실제 운영환경에서는 JWT 토큰이나 세션 기반 인증 필요
+    if (password === '0316') {
+      // 세션 정보 저장
+      adminSessions.set(adminKey, {
+        userId,
+        createdAt: new Date(),
+        lastActivity: new Date(),
+        ipAddress: req.ip
+      });
+      
+      // 24시간 후 세션 자동 만료
+      setTimeout(() => {
+        adminSessions.delete(adminKey);
+      }, 24 * 60 * 60 * 1000);
+      
+      res.json({ 
+        success: true, 
+        adminKey,
+        message: '개인화된 관리자 세션이 생성되었습니다.'
+      });
+    } else {
+      res.status(401).json({ error: '잘못된 비밀번호입니다.' });
     }
+  });
+
+  // 관리자 로그아웃 API
+  app.post('/api/admin/logout', (req, res) => {
+    const { adminKey } = req.body;
+    if (adminKey && adminSessions.has(adminKey)) {
+      adminSessions.delete(adminKey);
+      res.json({ success: true, message: '관리자 세션이 종료되었습니다.' });
+    } else {
+      res.status(400).json({ error: '유효하지 않은 세션입니다.' });
+    }
+  });
+
+  // 강화된 관리자 인증 미들웨어
+  const requireAdminAuth = (req: any, res: any, next: any) => {
+    const adminKey = req.headers.authorization || req.headers['x-admin-key'];
+    
+    if (!adminKey || !adminSessions.has(adminKey)) {
+      return res.status(403).json({ error: '관리자 권한이 필요합니다.' });
+    }
+    
+    // 세션 활동 시간 업데이트
+    const session = adminSessions.get(adminKey);
+    if (session) {
+      session.lastActivity = new Date();
+      adminSessions.set(adminKey, session);
+    }
+    
     next();
   };
 
