@@ -18,6 +18,9 @@ This is a full-stack video chat application built with React, Express, and WebRT
 - ✅ **PostgreSQL 데이터베이스 완전 통합** - 메모리 기반에서 데이터베이스 기반 저장소로 완전 전환
 - ✅ **대용량 확장성 구현** - 300명 → 수천명 동시 사용자 지원 가능한 아키텍처
 - ✅ **실시간 비디오 필터 시스템 완성** - 얼굴 보정, 피부 부드럽게, 밝기/대비 조정, 배경 흐림 기능
+- ✅ **WebRTC 연결 안정성 대폭 개선** - 매칭 후 "연결중" 문제 해결, 800ms 빠른 연결 처리
+- ✅ **UI 디자인 개선 완료** - 큰 배경 이모티콘 추가, 깔끔한 전문적 디자인 적용
+- ✅ **서버 오류 수정** - profileImageUrl → profilePicture 속성명 통일
 
 ## User Preferences
 

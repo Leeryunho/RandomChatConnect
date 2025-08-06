@@ -672,13 +672,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (existingProfile) {
           await storage.updateUserProfile(userId, {
             ...existingProfile,
-            profileImageUrl: objectPath
+            profilePicture: objectPath
           });
         } else {
           await storage.createUserProfile({
             userId,
             displayName: '사용자',
-            profileImageUrl: objectPath
+            profilePicture: objectPath
           });
         }
         

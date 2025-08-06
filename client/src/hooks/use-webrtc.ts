@@ -17,6 +17,7 @@ export interface UseWebRTCReturn {
   initializePeerConnection: () => void;
   onIceCandidate?: (candidate: RTCIceCandidate) => void;
   onRemoteStream?: (stream: MediaStream) => void;
+  onConnectionStateChange?: (state: string) => void;
 }
 
 export function useWebRTC(): UseWebRTCReturn {
@@ -29,6 +30,7 @@ export function useWebRTC(): UseWebRTCReturn {
   const peerConnection = useRef<RTCPeerConnection | null>(null);
   const onIceCandidateRef = useRef<((candidate: RTCIceCandidate) => void) | undefined>();
   const onRemoteStreamRef = useRef<((stream: MediaStream) => void) | undefined>();
+  const onConnectionStateChangeRef = useRef<((state: string) => void) | undefined>();
   
   // 타이머 및 이벤트 정리를 위한 ref들
   const timeoutRefs = useRef<NodeJS.Timeout[]>([]);
@@ -90,6 +92,9 @@ export function useWebRTC(): UseWebRTCReturn {
     peerConnection.current.onconnectionstatechange = () => {
       const state = peerConnection.current?.connectionState;
       console.log('Peer connection state:', state);
+      if (onConnectionStateChangeRef.current) {
+        onConnectionStateChangeRef.current(state || 'unknown');
+      }
       if (state === 'connected' && onRemoteStreamRef.current) {
         console.log('Peer connection established - triggering stream callback');
       }
@@ -572,5 +577,7 @@ export function useWebRTC(): UseWebRTCReturn {
     set onIceCandidate(callback) { onIceCandidateRef.current = callback; },
     get onRemoteStream() { return onRemoteStreamRef.current; },
     set onRemoteStream(callback) { onRemoteStreamRef.current = callback; },
+    get onConnectionStateChange() { return onConnectionStateChangeRef.current; },
+    set onConnectionStateChange(callback) { onConnectionStateChangeRef.current = callback; },
   };
 }

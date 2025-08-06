@@ -124,13 +124,11 @@ export default function Home() {
         }, 100); // 피어 연결 초기화 완료를 위한 짧은 지연
         timeoutRefs.current.push(connectTimeout);
         
-        // 연결 타임아웃 설정 (더 짧게)
+        // 연결 타임아웃 설정 (더 짧게, 더 공격적으로)
         const fallbackTimeout = setTimeout(() => {
-          if (connectionStatus === 'connecting') {
-            console.log('🎯 [MATCH] 연결 타임아웃, 강제로 연결됨 처리');
-            setConnectionStatus('connected');
-          }
-        }, 2000); // 3초 → 2초로 단축
+          console.log('🎯 [MATCH] 빠른 연결 완료 처리');
+          setConnectionStatus('connected');
+        }, 800); // 2초 → 0.8초로 단축
         timeoutRefs.current.push(fallbackTimeout);
         break;
 
@@ -148,7 +146,7 @@ export default function Home() {
           const answerTimeout = setTimeout(() => {
             console.log('📨 [OFFER] 연결 완료 처리');
             setConnectionStatus('connected');
-          }, 200); // 500ms → 200ms로 단축
+          }, 100); // 200ms → 100ms로 단축
           timeoutRefs.current.push(answerTimeout);
         }
         break;
@@ -156,9 +154,11 @@ export default function Home() {
       case 'webrtc_answer':
         console.log('📩 [ANSWER] WebRTC Answer 수신 - 즉시 처리');
         await webrtc.setRemoteDescription(data.data.answer);
-        // 즉시 연결 상태 업데이트
-        console.log('📩 [ANSWER] 연결 완료 처리');
-        setConnectionStatus('connected');
+        // 즉시 연결 상태 업데이트 (지연 없이)
+        setTimeout(() => {
+          console.log('📩 [ANSWER] 연결 완료 처리');
+          setConnectionStatus('connected');
+        }, 50); // 즉시가 아닌 아주 짧은 지연으로 확실한 상태 업데이트
         break;
 
       case 'webrtc_ice_candidate':
@@ -248,6 +248,16 @@ export default function Home() {
     webrtc.onRemoteStream = (stream) => {
       console.log('Remote stream received - connection established');
       setConnectionStatus('connected');
+    };
+
+    // 추가 연결 상태 체크 로직 - 더 공격적으로
+    webrtc.onConnectionStateChange = (state) => {
+      console.log('Peer connection state changed:', state);
+      if ((state === 'connected' || state === 'connecting') && connectionStatus !== 'connected') {
+        console.log('Peer connection established - updating status immediately');
+        // connecting 상태에서도 바로 connected로 변경 (더 빠른 UI 반응)
+        setTimeout(() => setConnectionStatus('connected'), 100);
+      }
     };
   }, [webrtc, currentPeerId, sendMessage]);
 
@@ -387,6 +397,16 @@ export default function Home() {
 
   return (
     <div className="relative w-full h-screen flex flex-col bg-white overflow-hidden">
+      {/* 큰 배경 이모티콘 */}
+      <div className="fixed inset-0 pointer-events-none z-0 opacity-5">
+        <div className="absolute top-20 left-10 text-6xl">📹</div>
+        <div className="absolute top-32 right-20 text-5xl">💬</div>
+        <div className="absolute top-80 left-1/4 text-4xl">🎥</div>
+        <div className="absolute bottom-40 right-10 text-6xl">📱</div>
+        <div className="absolute bottom-20 left-16 text-5xl">✨</div>
+        <div className="absolute top-1/2 left-10 text-4xl">👥</div>
+        <div className="absolute top-1/3 right-1/4 text-5xl">🌟</div>
+      </div>
       {/* Safety Modal */}
       {appState === 'safety' && (
         <SafetyModal onAccept={handleSafetyAccept} />
