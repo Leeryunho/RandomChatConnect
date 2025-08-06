@@ -6,10 +6,16 @@ import { GenderSelection } from '@/components/ui/gender-selection';
 import { VideoChat } from '@/components/ui/video-chat';
 import { VideoControls } from '@/components/ui/video-controls';
 import { ChatScreen } from '@/components/ui/chat-screen';
-import { Video, Wifi } from 'lucide-react';
+import { Video, Wifi, Menu, User, BarChart3, MessageSquare } from 'lucide-react';
 import { nanoid } from 'nanoid';
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { UserProfile } from "@/components/user-profile";
+import { AdminDashboard } from "@/components/admin-dashboard";
+import { EnhancedVideoChat } from "@/components/enhanced-video-chat";
 
-type AppState = 'safety' | 'gender-selection' | 'matching' | 'chatting' | 'chat-screen';
+type AppState = 'safety' | 'gender-selection' | 'matching' | 'chatting' | 'chat-screen' | 'features';
 type ConnectionStatus = 'connected' | 'connecting' | 'disconnected';
 
 interface ChatMessage {
@@ -27,6 +33,7 @@ export default function Home() {
   const [userId] = useState(() => nanoid());
   const [isInitiator, setIsInitiator] = useState(false);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const [sessionId, setSessionId] = useState<number | null>(null);
   
   // Store previous matching preferences for quick re-matching
   const [lastMatchingPrefs, setLastMatchingPrefs] = useState<{
@@ -400,8 +407,19 @@ export default function Home() {
           </div>
         </div>
         
-        {/* Connection Status - Ultra Compact */}
-        <div className="flex items-center space-x-1">
+        {/* Connection Status and Menu */}
+        <div className="flex items-center space-x-2">
+          {/* 새 기능 버튼 */}
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setAppState('features')}
+            className="flex items-center gap-1"
+          >
+            <Menu className="w-4 h-4" />
+            <span className="hidden sm:inline">기능</span>
+          </Button>
+          
           {/* Online Users Count */}
           {isConnected && onlineCount > 0 && (
             <div className="hidden sm:block bg-white border border-gray-300 rounded-lg px-2 py-0.5">
@@ -468,6 +486,183 @@ export default function Home() {
           messages={chatMessages}
           isConnected={connectionStatus === 'connected'}
         />
+      )}
+      
+      {/* Features Screen */}
+      {appState === 'features' && (
+        <div className="fixed inset-0 bg-white z-30 overflow-y-auto">
+          <div className="p-4">
+            {/* Back Button */}
+            <div className="flex items-center justify-between mb-6">
+              <h1 className="text-2xl font-bold">GLEEBU 새 기능들</h1>
+              <Button
+                variant="outline"
+                onClick={() => setAppState('gender-selection')}
+              >
+                돌아가기
+              </Button>
+            </div>
+            
+            <Tabs defaultValue="profile" className="w-full">
+              <TabsList className="grid w-full grid-cols-4">
+                <TabsTrigger value="profile">
+                  <User className="w-4 h-4 mr-2" />
+                  <span className="hidden sm:inline">프로필</span>
+                </TabsTrigger>
+                <TabsTrigger value="enhanced-chat">
+                  <MessageSquare className="w-4 h-4 mr-2" />
+                  <span className="hidden sm:inline">채팅</span>
+                </TabsTrigger>
+                <TabsTrigger value="admin">
+                  <BarChart3 className="w-4 h-4 mr-2" />
+                  <span className="hidden sm:inline">통계</span>
+                </TabsTrigger>
+                <TabsTrigger value="test">
+                  <Video className="w-4 h-4 mr-2" />
+                  <span className="hidden sm:inline">테스트</span>
+                </TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="profile" className="mt-6">
+                <div className="flex justify-center">
+                  <UserProfile userId={userId} editable={true} />
+                </div>
+              </TabsContent>
+              
+              <TabsContent value="enhanced-chat" className="mt-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>향상된 채팅 시스템</CardTitle>
+                    <CardDescription>
+                      새로운 기능들로 업그레이드된 채팅 경험
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="border rounded-lg p-4">
+                        <h3 className="font-semibold mb-2">💬 실시간 채팅 히스토리</h3>
+                        <p className="text-sm text-muted-foreground">
+                          모든 대화 내용이 자동으로 저장되어 나중에 확인할 수 있습니다.
+                        </p>
+                      </div>
+                      <div className="border rounded-lg p-4">
+                        <h3 className="font-semibold mb-2">🤖 AI 콘텐츠 필터링</h3>
+                        <p className="text-sm text-muted-foreground">
+                          부적절한 내용이 자동으로 필터링되어 안전한 대화를 보장합니다.
+                        </p>
+                      </div>
+                      <div className="border rounded-lg p-4">
+                        <h3 className="font-semibold mb-2">👥 친구 시스템</h3>
+                        <p className="text-sm text-muted-foreground">
+                          마음에 드는 사용자와 친구를 맺고 언제든 다시 만날 수 있습니다.
+                        </p>
+                      </div>
+                      <div className="border rounded-lg p-4">
+                        <h3 className="font-semibold mb-2">🚨 신고 시스템</h3>
+                        <p className="text-sm text-muted-foreground">
+                          부적절한 행동을 하는 사용자를 즉시 신고할 수 있습니다.
+                        </p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+              
+              <TabsContent value="admin" className="mt-6">
+                <AdminDashboard />
+              </TabsContent>
+              
+              <TabsContent value="test" className="mt-6">
+                <div className="space-y-6">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>API 테스트</CardTitle>
+                      <CardDescription>
+                        새로운 기능들이 제대로 작동하는지 테스트해보세요
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <Button
+                        onClick={async () => {
+                          try {
+                            const response = await fetch('/api/admin/stats');
+                            const data = await response.json();
+                            alert('통계 API 작동: ' + JSON.stringify(data, null, 2));
+                          } catch (error) {
+                            alert('API 오류: ' + error);
+                          }
+                        }}
+                      >
+                        관리자 통계 API 테스트
+                      </Button>
+                      
+                      <Button
+                        onClick={async () => {
+                          try {
+                            const response = await fetch(`/api/users/${userId}/profile`);
+                            if (response.ok) {
+                              const data = await response.json();
+                              alert('프로필 조회 성공: ' + JSON.stringify(data, null, 2));
+                            } else {
+                              alert('프로필이 없습니다. 프로필 탭에서 만들어보세요!');
+                            }
+                          } catch (error) {
+                            alert('API 오류: ' + error);
+                          }
+                        }}
+                      >
+                        내 프로필 조회 테스트
+                      </Button>
+                      
+                      <div className="text-sm text-muted-foreground">
+                        <p><strong>내 사용자 ID:</strong> {userId}</p>
+                        <p><strong>현재 세션 ID:</strong> {sessionId || '없음'}</p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                  
+                  {/* Enhanced Video Chat Demo */}
+                  {currentPeerId && (
+                    <EnhancedVideoChat
+                      localVideoRef={{ current: null }}
+                      remoteVideoRef={{ current: null }}
+                      isConnected={connectionStatus === 'connected'}
+                      partnerUserId={currentPeerId}
+                      currentUserId={userId}
+                      sessionId={sessionId}
+                      onSendMessage={(message, sessionId) => {
+                        if (currentPeerId) {
+                          sendMessage({
+                            type: 'chat_message',
+                            data: { message, targetUserId: currentPeerId, sessionId }
+                          });
+                        }
+                      }}
+                      onSendFriendRequest={(targetUserId) => {
+                        sendMessage({
+                          type: 'send_friend_request',
+                          data: { targetUserId }
+                        });
+                      }}
+                      onReportUser={(reportedUserId, reason) => {
+                        sendMessage({
+                          type: 'report_user',
+                          data: { 
+                            reportedUserId,
+                            reporterUserId: userId,
+                            reason
+                          }
+                        });
+                      }}
+                      onNext={handleNextUser}
+                      onEnd={handleEndCall}
+                    />
+                  )}
+                </div>
+              </TabsContent>
+            </Tabs>
+          </div>
+        </div>
       )}
     </div>
   );
