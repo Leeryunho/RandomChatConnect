@@ -171,7 +171,7 @@ export default function Home() {
         break;
 
       case 'peer_disconnected':
-        console.log('상대방 연결 해제 - 자동 재매칭 시작');
+        console.log('🔌 [연결해제] 상대방이 연결을 해제했습니다');
         
         // 상태 정리
         webrtc.disconnect();
@@ -180,19 +180,23 @@ export default function Home() {
         setIsInitiator(false);
         setChatMessages([]);
         
-        // 자동 재매칭 시작
+        // 자동 재매칭 (빠른 처리)
         if (lastMatchingPrefs) {
-          console.log('저장된 설정으로 자동 재매칭:', lastMatchingPrefs);
+          console.log('🔄 [자동재매칭] 저장된 설정으로 재매칭:', lastMatchingPrefs);
           setAppState('matching');
-          sendMessage({
-            type: 'join_queue',
-            data: { 
-              myGender: lastMatchingPrefs.myGender, 
-              targetGender: lastMatchingPrefs.targetGender, 
-              userId 
-            }
-          });
+          
+          setTimeout(() => {
+            sendMessage({
+              type: 'join_queue',
+              data: { 
+                myGender: lastMatchingPrefs.myGender, 
+                targetGender: lastMatchingPrefs.targetGender, 
+                userId 
+              }
+            });
+          }, 100);
         } else {
+          console.log('🔄 [자동재매칭] 설정 없음 - 성별 선택으로');
           setAppState('gender-selection');
         }
         break;
@@ -275,39 +279,31 @@ export default function Home() {
   }, [sendMessage, userId]);
 
   const handleNextUser = useCallback(() => {
-    console.log('재매칭 시작:', { lastMatchingPrefs, currentPeerId, appState });
+    console.log('🔄 [재매칭] 재매칭 요청:', { lastMatchingPrefs, currentPeerId });
     
-    // 현재 연결 해제 알림
+    // 현재 연결 정리
     if (currentPeerId) {
-      console.log('현재 피어 연결 해제:', currentPeerId);
+      console.log('🔄 [재매칭] 현재 연결 해제:', currentPeerId);
       sendMessage({
         type: 'disconnect_peer',
         data: { targetUserId: currentPeerId }
       });
     }
     
-    // WebRTC 완전 초기화
-    console.log('WebRTC 연결 완전 초기화');
-    webrtc.disconnect();
-    
-    // 상태 초기화
+    // 상태 즉시 초기화
     setCurrentPeerId(null);
     setConnectionStatus('disconnected');
     setIsInitiator(false);
     setChatMessages([]);
+    webrtc.disconnect();
     
-    // WebRTC 정리 완료 후 재매칭 시작
+    // 재매칭 처리
     if (lastMatchingPrefs) {
-      console.log('저장된 설정으로 재매칭:', lastMatchingPrefs);
+      console.log('🔄 [재매칭] 저장된 설정으로 즉시 재매칭:', lastMatchingPrefs);
       setAppState('matching');
       
-      // WebRTC 정리 시간 확보 후 큐 참여
-      const rejoinTimeout = setTimeout(() => {
-        // 새로운 피어 연결 초기화 후 큐 참여
-        console.log('피어 연결 재초기화');
-        webrtc.initializePeerConnection();
-        
-        console.log('큐 참여 메시지 전송');
+      // 짧은 대기 후 큐 재참여
+      setTimeout(() => {
         sendMessage({
           type: 'join_queue',
           data: { 
@@ -316,10 +312,9 @@ export default function Home() {
             userId 
           }
         });
-      }, 300); // WebRTC 정리 및 초기화 시간 확보
-      timeoutRefs.current.push(rejoinTimeout);
+      }, 100);
     } else {
-      console.log('매칭 설정이 없음 - 성별 선택으로 이동');
+      console.log('🔄 [재매칭] 매칭 설정 없음 - 성별 선택으로');
       setAppState('gender-selection');
     }
   }, [currentPeerId, sendMessage, lastMatchingPrefs, userId, webrtc]);
