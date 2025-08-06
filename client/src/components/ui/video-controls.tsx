@@ -8,7 +8,8 @@ import {
   Monitor, 
   SkipForward, 
   PhoneOff,
-  MessageCircle
+  MessageCircle,
+  Sparkles
 } from 'lucide-react';
 
 interface VideoControlsProps {
@@ -21,6 +22,7 @@ interface VideoControlsProps {
   onNextUser: () => void;
   onEndCall: () => void;
   onOpenChat?: () => void;
+  onOpenFilters?: () => void;
 }
 
 export function VideoControls({
@@ -33,6 +35,7 @@ export function VideoControls({
   onNextUser,
   onEndCall,
   onOpenChat,
+  onOpenFilters,
 }: VideoControlsProps) {
   return (
     <div className="max-w-lg mx-auto">
@@ -85,6 +88,17 @@ export function VideoControls({
             <Monitor className="text-white" size={12} />
           </Button>
 
+          {/* Beauty Filter Button */}
+          {onOpenFilters && (
+            <Button
+              onClick={onOpenFilters}
+              size="sm"
+              className="w-7 h-7 rounded-lg bg-pink-600 hover:bg-pink-700 transition-colors"
+            >
+              <Sparkles className="text-white" size={12} />
+            </Button>
+          )}
+
           {/* Chat Button */}
           {onOpenChat && (
             <Button
@@ -120,6 +134,7 @@ export function VideoControls({
           <span className="text-xs text-gray-600 w-14 text-center">음소거</span>
           <span className="text-xs text-gray-600 w-14 text-center">화면</span>
           <span className="text-xs text-gray-600 w-14 text-center">공유</span>
+          {onOpenFilters && <span className="text-xs text-gray-600 w-14 text-center">보정</span>}
           {onOpenChat && <span className="text-xs text-gray-600 w-14 text-center">채팅</span>}
           <span className="text-xs text-gray-600 w-14 text-center">다음</span>
           <span className="text-xs text-gray-600 w-14 text-center">종료</span>

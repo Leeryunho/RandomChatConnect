@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Button } from './ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Badge } from './ui/badge';
@@ -19,6 +19,8 @@ import {
 import { ChatHistory } from './chat-history';
 import { UserProfile } from './user-profile';
 import { useToast } from '@/hooks/use-toast';
+import { VideoFilterControls } from './ui/video-filter-controls';
+import { useVideoFilters } from '@/hooks/use-video-filters';
 
 interface EnhancedVideoChatProps {
   localVideoRef: React.RefObject<HTMLVideoElement>;
@@ -60,8 +62,39 @@ export function EnhancedVideoChat({
   const [reportReason, setReportReason] = useState('');
   const [friendRequestSent, setFriendRequestSent] = useState(false);
   const [reportSubmitted, setReportSubmitted] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
+  const filteredCanvasRef = useRef<HTMLCanvasElement>(null);
 
   const { toast } = useToast();
+  
+  // 비디오 필터 훅
+  const {
+    filters,
+    updateFilter,
+    toggleFilter,
+    resetFilters,
+    startProcessing,
+    stopProcessing
+  } = useVideoFilters();
+
+  // 필터 적용을 위한 캔버스 설정
+  useEffect(() => {
+    if (localVideoRef.current && filteredCanvasRef.current) {
+      const video = localVideoRef.current;
+      const canvas = filteredCanvasRef.current;
+      
+      // 캔버스 크기 설정
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      
+      // 필터 처리 시작
+      startProcessing(video, canvas);
+      
+      return () => {
+        stopProcessing();
+      };
+    }
+  }, [localVideoRef.current?.srcObject, startProcessing, stopProcessing]);
 
   // WebSocket 메시지 수신 처리
   useEffect(() => {
@@ -166,14 +199,39 @@ export function EnhancedVideoChat({
               <CardTitle className="text-sm">나</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="aspect-video bg-gray-900 rounded-lg overflow-hidden">
+              <div className="aspect-video bg-gray-900 rounded-lg overflow-hidden relative">
+                {/* 필터가 적용된 캔버스 표시 */}
+                <canvas
+                  ref={filteredCanvasRef}
+                  className="w-full h-full object-cover"
+                  style={{ 
+                    display: Object.values(filters).some(f => f.enabled) ? 'block' : 'none' 
+                  }}
+                />
+                
+                {/* 원본 비디오 (필터 없을 때) */}
                 <video
                   ref={localVideoRef}
                   autoPlay
                   muted
                   playsInline
                   className="w-full h-full object-cover"
+                  style={{ 
+                    display: Object.values(filters).some(f => f.enabled) ? 'none' : 'block' 
+                  }}
                 />
+
+                {/* 필터 버튼 오버레이 */}
+                <div className="absolute top-2 right-2">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => setShowFilters(true)}
+                    className="bg-pink-600 hover:bg-pink-700 text-white p-2 rounded-full"
+                  >
+                    ✨
+                  </Button>
+                </div>
               </div>
             </CardContent>
           </Card>
@@ -320,6 +378,15 @@ export function EnhancedVideoChat({
               </Button>
             </>
           )}
+          
+          {/* 얼굴 보정 버튼 */}
+          <Button
+            onClick={() => setShowFilters(true)}
+            variant="outline"
+            className="flex items-center gap-2 bg-pink-50 hover:bg-pink-100 text-pink-700 border-pink-200"
+          >
+            ✨ 얼굴 보정
+          </Button>
         </div>
 
         {/* 신고 패널 */}
@@ -393,6 +460,16 @@ export function EnhancedVideoChat({
           </CardContent>
         </Card>
       </div>
+      
+      {/* 비디오 필터 컨트롤 */}
+      <VideoFilterControls
+        filters={filters}
+        onUpdateFilter={updateFilter}
+        onToggleFilter={toggleFilter}
+        onResetFilters={resetFilters}
+        isVisible={showFilters}
+        onClose={() => setShowFilters(false)}
+      />
     </div>
   );
 }

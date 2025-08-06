@@ -17,6 +17,7 @@ This is a full-stack video chat application built with React, Express, and WebRT
 - ✅ **REST API 엔드포인트** - 프로필, 채팅 히스토리, 친구 목록, 통계 조회
 - ✅ **PostgreSQL 데이터베이스 완전 통합** - 메모리 기반에서 데이터베이스 기반 저장소로 완전 전환
 - ✅ **대용량 확장성 구현** - 300명 → 수천명 동시 사용자 지원 가능한 아키텍처
+- ✅ **실시간 비디오 필터 시스템 완성** - 얼굴 보정, 피부 부드럽게, 밝기/대비 조정, 배경 흐림 기능
 
 ## User Preferences
 
