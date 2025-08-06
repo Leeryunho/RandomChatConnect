@@ -8,7 +8,8 @@ import { Textarea } from './ui/textarea';
 import { Label } from './ui/label';
 import { Badge } from './ui/badge';
 import { Separator } from './ui/separator';
-import { User, Edit3, Save, X, MapPin, Calendar, Heart, Settings } from 'lucide-react';
+import { User, Edit3, Save, X, MapPin, Calendar, Heart, Settings, Camera, Upload } from 'lucide-react';
+import { SimpleImageUploader } from './SimpleImageUploader';
 import { useToast } from '@/hooks/use-toast';
 
 interface UserProfile {
@@ -19,7 +20,7 @@ interface UserProfile {
   age?: number;
   location?: string;
   interests?: string[];
-  profilePicture?: string;
+  profileImageUrl?: string;
   lastActive: string;
   isBlocked: boolean;
   reputation: number;
@@ -72,6 +73,56 @@ export function UserProfile({ userId, editable = false }: UserProfileProps) {
       });
     }
   });
+
+  const handleImageUpload = async (file: File) => {
+    try {
+      // Get upload URL
+      const uploadResponse = await fetch('/api/profile/upload-url', {
+        method: 'POST',
+      });
+      const { uploadURL } = await uploadResponse.json();
+      
+      // Upload file directly
+      const uploadResult = await fetch(uploadURL, {
+        method: 'PUT',
+        body: file,
+        headers: {
+          'Content-Type': file.type,
+        },
+      });
+      
+      if (!uploadResult.ok) {
+        throw new Error('파일 업로드 실패');
+      }
+      
+      // Update profile with new image URL
+      const updateResponse = await fetch(`/api/users/${userId}/profile-image`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ profileImageURL: uploadURL })
+      });
+      
+      if (updateResponse.ok) {
+        queryClient.invalidateQueries({ queryKey: ['/api/users', userId, 'profile'] });
+        toast({
+          title: "프로필 사진 업데이트 완료",
+          description: "프로필 사진이 성공적으로 업데이트되었습니다.",
+        });
+      } else {
+        throw new Error('프로필 업데이트 실패');
+      }
+    } catch (error) {
+      console.error('프로필 사진 업로드 오류:', error);
+      toast({
+        title: "업데이트 실패",
+        description: "프로필 사진 업로드 중 오류가 발생했습니다.",
+        variant: "destructive",
+      });
+      throw error;
+    }
+  };
 
   useEffect(() => {
     if (profile) {
@@ -159,10 +210,29 @@ export function UserProfile({ userId, editable = false }: UserProfileProps) {
   const userProfile = profile as UserProfile;
 
   return (
-    <Card className="w-full max-w-md">
+    <Card className="w-full max-w-md bg-gradient-to-br from-pink-50 to-purple-50 border-2 border-pink-200">
       <CardHeader className="text-center">
-        <div className="mx-auto w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center mb-2">
-          <User className="w-8 h-8 text-white" />
+        <div className="relative mx-auto w-20 h-20 mb-4">
+          {userProfile.profileImageUrl ? (
+            <img
+              src={userProfile.profileImageUrl}
+              alt="프로필 사진"
+              className="w-full h-full rounded-full object-cover border-4 border-white shadow-lg"
+            />
+          ) : (
+            <div className="w-full h-full bg-gradient-to-br from-pink-400 to-purple-500 rounded-full flex items-center justify-center border-4 border-white shadow-lg">
+              <User className="w-10 h-10 text-white" />
+            </div>
+          )}
+          
+          {editable && (
+            <div className="absolute -bottom-1 -right-1">
+              <SimpleImageUploader
+                onImageUpload={handleImageUpload}
+                currentImage={userProfile.profileImageUrl || undefined}
+              />
+            </div>
+          )}
         </div>
         
         {isEditing ? (

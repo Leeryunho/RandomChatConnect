@@ -6,6 +6,7 @@ import { DatabaseStorage } from "./database-storage";
 import { wsMessageSchema, type QueueUser, type ActiveConnection } from "@shared/schema";
 import express from "express";
 import { nanoid } from "nanoid";
+import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   const httpServer = createServer(app);
@@ -74,6 +75,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 const matchSocket = connections.get(match.socketId);
                 
                 console.log(`💫 Enhanced 매치 성공: ${userId} <-> ${match.userId}`);
+                
+
                 
                 if (userSocket && userSocket.readyState === WebSocket.OPEN) {
                   userSocket.send(JSON.stringify({
@@ -635,6 +638,76 @@ export async function registerRoutes(app: Express): Promise<Server> {
         reports: [],
         server: []
       });
+    }
+  });
+
+  // 프로필 사진 업로드 API
+  app.post('/api/profile/upload-url', async (req, res) => {
+    try {
+      const objectStorageService = new ObjectStorageService();
+      const uploadURL = await objectStorageService.getObjectEntityUploadURL();
+      res.json({ uploadURL });
+    } catch (error) {
+      console.error('프로필 사진 업로드 URL 생성 오류:', error);
+      res.status(500).json({ error: '업로드 URL을 생성할 수 없습니다.' });
+    }
+  });
+
+  // 프로필 사진 업데이트 API
+  app.put('/api/users/:userId/profile-image', express.json(), async (req, res) => {
+    if (storage instanceof DatabaseStorage) {
+      try {
+        const { profileImageURL } = req.body;
+        const userId = req.params.userId;
+        
+        if (!profileImageURL) {
+          return res.status(400).json({ error: 'profileImageURL이 필요합니다.' });
+        }
+
+        const objectStorageService = new ObjectStorageService();
+        const objectPath = objectStorageService.normalizeObjectEntityPath(profileImageURL);
+        
+        // 사용자 프로필 업데이트
+        const existingProfile = await storage.getUserProfile(userId);
+        if (existingProfile) {
+          await storage.updateUserProfile(userId, {
+            ...existingProfile,
+            profileImageUrl: objectPath
+          });
+        } else {
+          await storage.createUserProfile({
+            userId,
+            displayName: '사용자',
+            profileImageUrl: objectPath
+          });
+        }
+        
+        res.json({ 
+          success: true,
+          objectPath,
+          message: '프로필 사진이 업데이트되었습니다.'
+        });
+      } catch (error) {
+        console.error('프로필 사진 업데이트 오류:', error);
+        res.status(500).json({ error: '프로필 사진을 업데이트할 수 없습니다.' });
+      }
+    } else {
+      res.status(503).json({ error: '데이터베이스 기반 저장소가 필요합니다.' });
+    }
+  });
+
+  // 프로필 이미지 서빙 API
+  app.get('/objects/:objectPath(*)', async (req, res) => {
+    try {
+      const objectStorageService = new ObjectStorageService();
+      const objectFile = await objectStorageService.getObjectEntityFile(req.path);
+      objectStorageService.downloadObject(objectFile, res);
+    } catch (error) {
+      console.error('객체 조회 오류:', error);
+      if (error instanceof ObjectNotFoundError) {
+        return res.sendStatus(404);
+      }
+      return res.sendStatus(500);
     }
   });
 

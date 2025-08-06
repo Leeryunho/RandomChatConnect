@@ -393,14 +393,14 @@ export default function Home() {
       )}
 
       {/* Header - Ultra Compact */}
-      <header className="relative z-20 p-2 flex justify-between items-center bg-white border-b border-gray-300">
-        <div className="flex items-center space-x-1">
-          <div className="w-7 h-7 bg-black rounded-lg flex items-center justify-center">
-            <Video className="text-white" size={14} />
+      <header className="relative z-20 p-3 flex justify-between items-center bg-gradient-to-r from-pink-100 via-purple-100 to-pink-200 border-b-2 border-pink-300 shadow-sm">
+        <div className="flex items-center space-x-2">
+          <div className="w-8 h-8 bg-gradient-to-br from-pink-400 to-purple-500 rounded-xl flex items-center justify-center shadow-md">
+            <Video className="text-white" size={16} />
           </div>
           <div>
-            <h1 className="text-black text-sm font-bold tracking-tight">GLEEBU</h1>
-            <p className="text-gray-600 text-xs">실시간 화상 채팅</p>
+            <h1 className="text-pink-700 text-base font-extrabold tracking-tight">GLEEBU</h1>
+            <p className="text-purple-600 text-xs font-medium">✨ 귀여운 화상채팅 ✨</p>
           </div>
         </div>
         
@@ -521,8 +521,14 @@ export default function Home() {
               </TabsList>
               
               <TabsContent value="profile" className="mt-6">
-                <div className="flex justify-center">
-                  <UserProfile userId={userId} editable={true} />
+                <div className="space-y-6">
+                  <div className="text-center">
+                    <h3 className="text-lg font-semibold text-pink-700 mb-2">✨ 나만의 프로필 ✨</h3>
+                    <p className="text-purple-600 text-sm">프로필 사진을 업로드하고 자신을 소개해보세요!</p>
+                  </div>
+                  <div className="flex justify-center">
+                    <UserProfile userId={userId} editable={true} />
+                  </div>
                 </div>
               </TabsContent>
               
