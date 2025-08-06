@@ -138,22 +138,32 @@ export function useWebRTC(): UseWebRTCReturn {
         console.warn('Device enumeration failed, proceeding with getUserMedia:', enumError);
       }
 
-      // Start with basic constraints
-      let constraints = {
-        video: videoDevices.length > 0 ? {
-          width: { ideal: 640, max: 1280 },
-          height: { ideal: 480, max: 720 },
-          facingMode: 'user'
-        } : { width: 320, height: 240 },
-        audio: audioDevices.length > 0 ? {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true
-        } : true
+      // Start with simplest constraints and fallback if needed
+      let constraints: MediaStreamConstraints = {
+        video: true,
+        audio: true
       };
 
       console.log('Requesting media with constraints:', constraints);
-      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      let stream: MediaStream;
+      
+      try {
+        stream = await navigator.mediaDevices.getUserMedia(constraints);
+      } catch (error) {
+        console.warn('First attempt failed, trying with basic constraints:', error);
+        // Fallback to most basic constraints
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        } catch (fallbackError) {
+          console.warn('Video + Audio failed, trying video only:', fallbackError);
+          try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: true });
+          } catch (videoOnlyError) {
+            console.warn('Video only failed, trying audio only:', videoOnlyError);
+            stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          }
+        }
+      }
 
       console.log('Enhanced media stream obtained:', stream);
       console.log('Video tracks:', stream.getVideoTracks().map(track => ({
