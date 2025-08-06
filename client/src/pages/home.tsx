@@ -34,6 +34,7 @@ export default function Home() {
   const [isInitiator, setIsInitiator] = useState(false);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [sessionId, setSessionId] = useState<number | null>(null);
+  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false);
   
   // Store previous matching preferences for quick re-matching
   const [lastMatchingPrefs, setLastMatchingPrefs] = useState<{
@@ -569,7 +570,73 @@ export default function Home() {
               </TabsContent>
               
               <TabsContent value="admin" className="mt-6">
-                <AdminDashboard />
+                {!isAdminAuthenticated ? (
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>관리자 인증 필요</CardTitle>
+                      <CardDescription>
+                        관리자 대시보드에 접근하려면 비밀번호를 입력하세요
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <div className="flex gap-2">
+                        <input
+                          type="password"
+                          placeholder="관리자 비밀번호"
+                          className="flex-1 px-3 py-2 border rounded-md"
+                          onKeyPress={(e) => {
+                            if (e.key === 'Enter') {
+                              const password = (e.target as HTMLInputElement).value;
+                              if (password === 'gleebu2025' || password === 'admin123') {
+                                setIsAdminAuthenticated(true);
+                                alert('관리자 인증 성공!');
+                              } else {
+                                alert('잘못된 비밀번호입니다.');
+                              }
+                            }
+                          }}
+                        />
+                        <Button
+                          onClick={(e) => {
+                            const input = e.currentTarget.parentElement?.querySelector('input') as HTMLInputElement;
+                            const password = input?.value;
+                            if (password === 'gleebu2025' || password === 'admin123') {
+                              setIsAdminAuthenticated(true);
+                              alert('관리자 인증 성공!');
+                            } else {
+                              alert('잘못된 비밀번호입니다.');
+                            }
+                          }}
+                        >
+                          인증
+                        </Button>
+                      </div>
+                      <div className="text-sm text-muted-foreground">
+                        <p><strong>힌트:</strong> 개발용 비밀번호 - gleebu2025 또는 admin123</p>
+                        <p className="text-yellow-600 mt-2">
+                          ⚠️ 실제 운영환경에서는 더 강력한 보안 시스템이 필요합니다
+                        </p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ) : (
+                  <div>
+                    <div className="flex justify-between items-center mb-4">
+                      <h2 className="text-xl font-semibold">관리자 대시보드</h2>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setIsAdminAuthenticated(false);
+                          alert('관리자 세션이 종료되었습니다.');
+                        }}
+                      >
+                        로그아웃
+                      </Button>
+                    </div>
+                    <AdminDashboard />
+                  </div>
+                )}
               </TabsContent>
               
               <TabsContent value="test" className="mt-6">
