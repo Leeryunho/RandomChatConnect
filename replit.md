@@ -22,6 +22,7 @@ This is a full-stack video chat application built with React, Express, and WebRT
 
 Preferred communication style: Simple, everyday language.
 Infrastructure concerns: User is aware that scaling beyond 300 concurrent users requires paid upgrades.
+Admin dashboard password: User prefers "0316" as the admin password instead of default passwords.
 
 ## System Architecture
 
