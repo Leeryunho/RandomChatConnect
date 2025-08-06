@@ -537,7 +537,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // 간단한 관리자 인증 미들웨어
   const requireAdminAuth = (req: any, res: any, next: any) => {
     const authHeader = req.headers.authorization;
-    const validTokens = ['gleebu2025', 'admin123'];
+    const validTokens = ['0316'];
     
     if (!authHeader || !validTokens.includes(authHeader)) {
       // 클라이언트에서 비밀번호 체크를 하므로 여기서는 단순 체크

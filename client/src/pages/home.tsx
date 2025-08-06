@@ -587,7 +587,7 @@ export default function Home() {
                           onKeyPress={(e) => {
                             if (e.key === 'Enter') {
                               const password = (e.target as HTMLInputElement).value;
-                              if (password === 'gleebu2025' || password === 'admin123') {
+                              if (password === '0316') {
                                 setIsAdminAuthenticated(true);
                                 alert('관리자 인증 성공!');
                               } else {
@@ -600,7 +600,7 @@ export default function Home() {
                           onClick={(e) => {
                             const input = e.currentTarget.parentElement?.querySelector('input') as HTMLInputElement;
                             const password = input?.value;
-                            if (password === 'gleebu2025' || password === 'admin123') {
+                            if (password === '0316') {
                               setIsAdminAuthenticated(true);
                               alert('관리자 인증 성공!');
                             } else {
@@ -612,7 +612,7 @@ export default function Home() {
                         </Button>
                       </div>
                       <div className="text-sm text-muted-foreground">
-                        <p><strong>힌트:</strong> 개발용 비밀번호 - gleebu2025 또는 admin123</p>
+                        <p><strong>힌트:</strong> 개발용 비밀번호 - 0316</p>
                         <p className="text-yellow-600 mt-2">
                           ⚠️ 실제 운영환경에서는 더 강력한 보안 시스템이 필요합니다
                         </p>
