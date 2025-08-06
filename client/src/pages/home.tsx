@@ -386,7 +386,7 @@ export default function Home() {
   }, [currentPeerId, sendMessage]);
 
   return (
-    <div className="relative w-full h-screen flex flex-col bg-gray-100 overflow-hidden">
+    <div className="relative w-full h-screen flex flex-col bg-white overflow-hidden">
       {/* Safety Modal */}
       {appState === 'safety' && (
         <SafetyModal onAccept={handleSafetyAccept} />
@@ -487,7 +487,7 @@ export default function Home() {
       
       {/* Features Screen */}
       {appState === 'features' && (
-        <div className="fixed inset-0 bg-white z-30 overflow-y-auto">
+        <div className="fixed inset-0 bg-gray-50 z-30 overflow-y-auto">
           <div className="p-4">
             {/* Back Button */}
             <div className="flex items-center justify-between mb-6">
