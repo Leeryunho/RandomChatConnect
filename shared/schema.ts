@@ -268,6 +268,18 @@ export const wsMessageSchema = z.discriminatedUnion("type", [
       response: z.enum(["accepted", "rejected"]),
     }),
   }),
+  z.object({
+    type: z.literal("next_user"),
+    data: z.object({
+      targetUserId: z.string(),
+    }),
+  }),
+  z.object({
+    type: z.literal("end_chat"),
+    data: z.object({
+      targetUserId: z.string(),
+    }),
+  }),
 ]);
 
 export type WSMessage = z.infer<typeof wsMessageSchema>;

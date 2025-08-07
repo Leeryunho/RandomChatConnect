@@ -319,13 +319,13 @@ export default function Home() {
   }, [sendMessage, userId]);
 
   const handleNextUser = useCallback(() => {
-    console.log('🔄 [재매칭] 재매칭 요청:', { lastMatchingPrefs, currentPeerId });
+    console.log('🔄 [재매칭] 다음 사용자 요청:', { lastMatchingPrefs, currentPeerId });
     
-    // 현재 연결 정리
+    // 서버에 다음 사용자 요청 보내기 (상대방 자동 재매칭 처리)
     if (currentPeerId) {
-      console.log('🔄 [재매칭] 현재 연결 해제:', currentPeerId);
+      console.log('🔄 [재매칭] 다음 사용자 요청 전송:', currentPeerId);
       sendMessage({
-        type: 'disconnect_peer',
+        type: 'next_user',
         data: { targetUserId: currentPeerId }
       });
     }
@@ -360,13 +360,23 @@ export default function Home() {
   }, [currentPeerId, sendMessage, lastMatchingPrefs, userId, webrtc]);
 
   const handleEndCall = useCallback(() => {
+    console.log('❌ [채팅 종료] 채팅 종료 요청:', { currentPeerId });
+    
+    // 서버에 채팅 종료 요청 보내기 (상대방 자동 재매칭 처리)
     if (currentPeerId) {
+      console.log('❌ [채팅 종료] 채팅 종료 요청 전송:', currentPeerId);
       sendMessage({
-        type: 'disconnect_peer',
+        type: 'end_chat',
         data: { targetUserId: currentPeerId }
       });
     }
-    handlePeerDisconnect();
+    
+    // 상태 정리
+    webrtc.disconnect();
+    setCurrentPeerId(null);
+    setConnectionStatus('disconnected');
+    setIsInitiator(false);
+    setChatMessages([]);
     setAppState('gender-selection');
   }, [currentPeerId, sendMessage]);
 
