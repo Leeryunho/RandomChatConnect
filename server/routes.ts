@@ -283,33 +283,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             break;
           }
 
-          case 'chat_message': {
-            const { message, targetUserId, sessionId } = validatedMessage.data;
-            const senderId = getUserIdBySocket(socketId);
-            
-            if (!senderId) {
-              console.error('Chat message: senderId not found for socket:', socketId);
-              break;
-            }
-            
-            // 실시간 채팅 메시지 전달 (저장 기능은 필요시 추가)
-            console.log(`💬 채팅 메시지: ${senderId} → ${targetUserId}: ${message}`);
-            
-            // Send message to target
-            const targetSocketId = userSockets.get(targetUserId);
-            const targetSocket = targetSocketId ? connections.get(targetSocketId) : null;
-            
-            if (targetSocket && targetSocket.readyState === WebSocket.OPEN) {
-              targetSocket.send(JSON.stringify({
-                type: 'chat_message',
-                data: { 
-                  message,
-                  fromUserId: senderId
-                }
-              }));
-            }
-            break;
-          }
+
 
           case 'next_user': {
             const { targetUserId } = validatedMessage.data;
