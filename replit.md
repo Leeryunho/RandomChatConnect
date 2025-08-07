@@ -26,6 +26,7 @@ This is a full-stack video chat application built with React, Express, and WebRT
 - ✅ **UI 디자인 개선 완료** - 큰 배경 이모티콘 추가, 깔끔한 전문적 디자인 적용
 - ✅ **서버 오류 수정** - profileImageUrl → profilePicture 속성명 통일
 - ✅ **중복 연결 문제 완전 해결** - 1:多 연결 버그 수정, 매칭 로직 통합으로 1:1 보장
+- ✅ **상대방 자동 재매칭 시스템** - 다음 사용자/채팅 종료시 상대방 자동 재매칭 처리
 
 ## User Preferences
 

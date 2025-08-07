@@ -311,6 +311,70 @@ export async function registerRoutes(app: Express): Promise<Server> {
             break;
           }
 
+          case 'next_user': {
+            const { targetUserId } = validatedMessage.data;
+            const userId = getUserIdBySocket(socketId);
+            
+            if (userId) {
+              console.log(`🔄 다음 사용자 요청: ${userId} -> ${targetUserId}`);
+              
+              // Remove both users from active connections
+              storage.removeActiveConnection(userId);
+              storage.removeActiveConnection(targetUserId);
+              
+              // Remove from queue in case they were queuing
+              storage.removeFromQueue(userId);
+              storage.removeFromQueue(targetUserId);
+              
+              const targetSocketId = userSockets.get(targetUserId);
+              const targetSocket = targetSocketId ? connections.get(targetSocketId) : null;
+              
+              // Notify target user about disconnection and trigger auto-rematch
+              if (targetSocket && targetSocket.readyState === WebSocket.OPEN) {
+                targetSocket.send(JSON.stringify({
+                  type: 'peer_disconnected',
+                  data: { fromUserId: userId, reason: 'next_user' }
+                }));
+                console.log(`상대방에게 재매칭 알림 전송: ${targetUserId}`);
+              }
+              
+              console.log(`다음 사용자 처리 완료: ${userId} -> ${targetUserId}`);
+            }
+            break;
+          }
+
+          case 'end_chat': {
+            const { targetUserId } = validatedMessage.data;
+            const userId = getUserIdBySocket(socketId);
+            
+            if (userId) {
+              console.log(`❌ 채팅 종료 요청: ${userId} -> ${targetUserId}`);
+              
+              // Remove both users from active connections
+              storage.removeActiveConnection(userId);
+              storage.removeActiveConnection(targetUserId);
+              
+              // Remove from queue in case they were queuing
+              storage.removeFromQueue(userId);
+              storage.removeFromQueue(targetUserId);
+              
+              const targetSocketId = userSockets.get(targetUserId);
+              const targetSocket = targetSocketId ? connections.get(targetSocketId) : null;
+              
+              // Notify target user about disconnection and trigger auto-rematch
+              if (targetSocket && targetSocket.readyState === WebSocket.OPEN) {
+                targetSocket.send(JSON.stringify({
+                  type: 'peer_disconnected',
+                  data: { fromUserId: userId, reason: 'end_chat' }
+                }));
+                console.log(`상대방에게 채팅 종료 알림 전송: ${targetUserId}`);
+              }
+              
+              console.log(`채팅 종료 처리 완료: ${userId} -> ${targetUserId}`);
+            }
+            break;
+          }
+
           case 'send_friend_request': {
             const { targetUserId } = validatedMessage.data;
             const requesterId = getUserIdBySocket(socketId);
