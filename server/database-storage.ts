@@ -49,7 +49,12 @@ const db = drizzle(connection);
 export class DatabaseStorage implements IStorage {
   // User operations
   async getUser(id: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.id, id));
+    const [user] = await db.select().from(users).where(eq(users.id, parseInt(id)));
+    return user;
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.username, username));
     return user;
   }
 
@@ -61,13 +66,13 @@ export class DatabaseStorage implements IStorage {
   async updateUser(id: string, updates: Partial<InsertUser>): Promise<User> {
     const [updatedUser] = await db.update(users)
       .set(updates)
-      .where(eq(users.id, id))
+      .where(eq(users.id, parseInt(id)))
       .returning();
     return updatedUser;
   }
 
   async deleteUser(id: string): Promise<void> {
-    await db.delete(users).where(eq(users.id, id));
+    await db.delete(users).where(eq(users.id, parseInt(id)));
   }
 
   async getAllUsers(): Promise<User[]> {
@@ -81,12 +86,21 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getChatSession(id: string): Promise<ChatSession | undefined> {
-    const [session] = await db.select().from(chatSessions).where(eq(chatSessions.id, id));
+    const [session] = await db.select().from(chatSessions).where(eq(chatSessions.id, parseInt(id)));
     return session;
   }
 
   async getAllChatSessions(): Promise<ChatSession[]> {
     return await db.select().from(chatSessions);
+  }
+
+  async endChatSession(sessionId: number): Promise<void> {
+    await db.update(chatSessions)
+      .set({ 
+        status: 'ended', 
+        endedAt: new Date() 
+      })
+      .where(eq(chatSessions.id, sessionId));
   }
 
   // Queue management
@@ -100,7 +114,7 @@ export class DatabaseStorage implements IStorage {
       socketId: user.socketId,
       myGender: user.myGender,
       targetGender: user.targetGender,
-      joinedAt: user.joinedAt
+      // joinedAt은 데이터베이스에서 자동으로 설정됨 (defaultNow)
     };
     
     await db.insert(matchingQueue).values(queueEntry);
