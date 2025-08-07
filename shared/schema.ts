@@ -247,14 +247,7 @@ export const wsMessageSchema = z.discriminatedUnion("type", [
       reason: z.string().optional(),
     }),
   }),
-  z.object({
-    type: z.literal("chat_message"),
-    data: z.object({
-      targetUserId: z.string(),
-      message: z.string(),
-      sessionId: z.number().optional(),
-    }),
-  }),
+
   z.object({
     type: z.literal("send_friend_request"),
     data: z.object({
