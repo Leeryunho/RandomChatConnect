@@ -135,8 +135,12 @@ export class DatabaseStorage implements IStorage {
 
   // Enhanced real-time matching system
   async findMatchEnhanced(user: QueueUser, onMatchFound: (match: QueueUser) => void): Promise<boolean> {
+    console.log(`🎯 [Enhanced 매칭] ${user.userId} 매칭 검색 시작...`);
+    
     const match = await this.findMatchAsync(user);
+    
     if (match) {
+      console.log(`🎯 [Enhanced 매칭] 매치 발견! ${user.userId} <-> ${match.userId}`);
       const queueMatch: QueueUser = {
         userId: match.userId,
         socketId: match.socketId,
@@ -147,11 +151,18 @@ export class DatabaseStorage implements IStorage {
       onMatchFound(queueMatch);
       return true;
     }
+    
+    console.log(`🎯 [Enhanced 매칭] ${user.userId} 매치 없음 - 큐에서 대기`);
     return false;
   }
 
   private async findMatchAsync(user: QueueUser): Promise<MatchingQueueEntry | null> {
-    const compatibleMatch = await db.select()
+    console.log(`🔍 [매칭 검색 시작] ${user.userId}: ${user.myGender} 찾는 성별: ${user.targetGender}`);
+    
+    // Enhanced matching logic with "any" support
+    // 1. 정확한 매치 찾기 (기존 로직)
+    console.log(`🔍 [1단계] 정확한 매치 검색...`);
+    let compatibleMatch = await db.select()
       .from(matchingQueue)
       .where(
         and(
@@ -163,10 +174,63 @@ export class DatabaseStorage implements IStorage {
       .orderBy(asc(matchingQueue.joinedAt))
       .limit(1);
     
+    console.log(`🔍 [1단계 결과] 정확한 매치 발견: ${compatibleMatch.length}개`);
+    
+    // 2. "any" 옵션 지원 매칭
+    if (compatibleMatch.length === 0) {
+      console.log(`🔍 [2단계] "any" 매칭 검색 시작...`);
+      
+      // 내가 "any"를 선택한 경우: 나를 찾는 사람들 찾기
+      if (user.targetGender === 'any') {
+        console.log(`🔍 [2-A] 내가 "any" 선택 - 나(${user.myGender})를 찾는 사람들 검색`);
+        compatibleMatch = await db.select()
+          .from(matchingQueue)
+          .where(
+            and(
+              not(eq(matchingQueue.userId, user.userId)),
+              eq(matchingQueue.targetGender, user.myGender)
+            )
+          )
+          .orderBy(asc(matchingQueue.joinedAt))
+          .limit(1);
+        console.log(`🔍 [2-A 결과] 나를 찾는 사람 발견: ${compatibleMatch.length}개`);
+      }
+      
+      // 상대방이 "any"를 선택한 경우: "any"를 선택한 사람들 찾기
+      if (compatibleMatch.length === 0) {
+        compatibleMatch = await db.select()
+          .from(matchingQueue)
+          .where(
+            and(
+              not(eq(matchingQueue.userId, user.userId)),
+              eq(matchingQueue.myGender, user.targetGender),
+              eq(matchingQueue.targetGender, 'any')
+            )
+          )
+          .orderBy(asc(matchingQueue.joinedAt))
+          .limit(1);
+      }
+      
+      // 둘 다 "any"인 경우: 성별만 다르면 매칭
+      if (compatibleMatch.length === 0 && user.targetGender === 'any') {
+        compatibleMatch = await db.select()
+          .from(matchingQueue)
+          .where(
+            and(
+              not(eq(matchingQueue.userId, user.userId)),
+              not(eq(matchingQueue.myGender, user.myGender)),
+              eq(matchingQueue.targetGender, 'any')
+            )
+          )
+          .orderBy(asc(matchingQueue.joinedAt))
+          .limit(1);
+      }
+    }
+    
     if (compatibleMatch.length > 0) {
       const match = compatibleMatch[0];
       await this.removeFromQueueAsync(match.userId);
-      console.log(`💫 Enhanced 매치 발견 (DB): ${user.userId} <-> ${match.userId}`);
+      console.log(`💫 Enhanced 매치 발견 (DB): ${user.userId} <-> ${match.userId} (any 지원)`);
       return match;
     }
     
