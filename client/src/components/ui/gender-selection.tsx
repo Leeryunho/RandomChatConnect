@@ -14,8 +14,16 @@ export function GenderSelection({ onStartMatching, onlineCount = 0, queueSize = 
   const [targetGender, setTargetGender] = useState<'male' | 'female' | 'any' | null>(null);
 
   const handleStartMatching = () => {
+    console.log('🔘 [GenderSelection] 매칭 버튼 클릭됨');
+    console.log('🔘 [GenderSelection] 선택된 성별:', { myGender, targetGender });
+    console.log('🔘 [GenderSelection] onStartMatching 함수 존재:', !!onStartMatching);
+    
     if (myGender && targetGender) {
+      console.log('🔘 [GenderSelection] 조건 만족 - onStartMatching 호출');
       onStartMatching(myGender, targetGender);
+      console.log('🔘 [GenderSelection] onStartMatching 호출 완료');
+    } else {
+      console.log('❌ [GenderSelection] 조건 불만족 - 매칭 불가:', { myGender, targetGender });
     }
   };
 
