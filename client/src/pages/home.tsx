@@ -266,19 +266,38 @@ export default function Home() {
   }, []);
 
   const handleStartMatching = useCallback((myGender: 'male' | 'female', targetGender: 'male' | 'female' | 'any') => {
-    // Store preferences for next matching (확실히 저장)
+    // Store preferences for next matching
     const prefs = { myGender, targetGender };
     setLastMatchingPrefs(prefs);
-    console.log('매칭 설정 저장 완료:', prefs);
+    console.log('매칭 설정 저장:', prefs);
     
-    // 상태 변경 및 큐 참여
+    // Change state and join queue
     setAppState('matching');
-    console.log('큐 참여 요청 전송');
-    sendMessage({
-      type: 'join_queue',
-      data: { myGender, targetGender, userId }
-    });
-  }, [sendMessage, userId]);
+    
+    // Ensure WebSocket is connected before sending
+    if (isConnected && sendMessage) {
+      console.log('큐 참여 요청 전송');
+      sendMessage({
+        type: 'join_queue',
+        data: { myGender, targetGender, userId }
+      });
+    } else {
+      console.log('WebSocket 연결 대기 중...');
+      // Wait for connection and retry
+      const checkConnection = () => {
+        if (isConnected && sendMessage) {
+          console.log('WebSocket 연결 완료 - 큐 참여');
+          sendMessage({
+            type: 'join_queue',
+            data: { myGender, targetGender, userId }
+          });
+        } else {
+          setTimeout(checkConnection, 500);
+        }
+      };
+      checkConnection();
+    }
+  }, [sendMessage, userId, isConnected]);
 
   const handleCancelMatching = useCallback(() => {
     setAppState('gender-selection');
