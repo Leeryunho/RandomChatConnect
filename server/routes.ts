@@ -80,10 +80,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 const userSocket = connections.get(socketId);
                 const matchSocket = connections.get(match.socketId);
                 
-                console.log(`💫 Enhanced 매치 성공: ${userId} <-> ${match.userId}`);
-                
-
-                
+                console.log(`매치 성공: ${userId} <-> ${match.userId}`);
                 if (userSocket && userSocket.readyState === WebSocket.OPEN) {
                   userSocket.send(JSON.stringify({
                     type: 'match_found',
