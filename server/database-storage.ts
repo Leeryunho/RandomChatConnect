@@ -133,107 +133,73 @@ export class DatabaseStorage implements IStorage {
     return null; // Enhanced matching system will handle this
   }
 
-  // Enhanced real-time matching system
+  // Simplified real-time matching system
   async findMatchEnhanced(user: QueueUser, onMatchFound: (match: QueueUser) => void): Promise<boolean> {
-    console.log(`🎯 [Enhanced 매칭] ${user.userId} 매칭 검색 시작...`);
+    console.log(`🎯 [매칭 시작] ${user.userId} (${user.myGender} 찾는성별: ${user.targetGender})`);
     
-    const match = await this.findMatchAsync(user);
+    // 간단한 매칭 로직: 기존 큐에서 호환 가능한 사용자 찾기
+    const allQueueUsers = await db.select().from(matchingQueue)
+      .where(not(eq(matchingQueue.userId, user.userId)))
+      .orderBy(asc(matchingQueue.joinedAt));
     
-    if (match) {
-      console.log(`🎯 [Enhanced 매칭] 매치 발견! ${user.userId} <-> ${match.userId}`);
-      const queueMatch: QueueUser = {
-        userId: match.userId,
-        socketId: match.socketId,
-        myGender: match.myGender as 'male' | 'female',
-        targetGender: match.targetGender as 'male' | 'female' | 'any',
-        joinedAt: match.joinedAt || new Date()
-      };
-      onMatchFound(queueMatch);
-      return true;
+    console.log(`🔍 큐에 있는 다른 사용자: ${allQueueUsers.length}명`);
+    
+    for (const queueUser of allQueueUsers) {
+      const isMatch = this.isCompatibleMatch(user, queueUser);
+      
+      if (isMatch) {
+        console.log(`✅ 매치 발견: ${user.userId} <-> ${queueUser.userId}`);
+        
+        // 매치된 사용자를 큐에서 제거
+        await db.delete(matchingQueue).where(eq(matchingQueue.userId, queueUser.userId));
+        
+        const match: QueueUser = {
+          userId: queueUser.userId,
+          socketId: queueUser.socketId,
+          myGender: queueUser.myGender as 'male' | 'female',
+          targetGender: queueUser.targetGender as 'male' | 'female' | 'any',
+          joinedAt: queueUser.joinedAt || new Date()
+        };
+        
+        onMatchFound(match);
+        return true;
+      }
     }
     
-    console.log(`🎯 [Enhanced 매칭] ${user.userId} 매치 없음 - 큐에서 대기`);
+    console.log(`❌ ${user.userId} 매치 없음 - 큐에서 대기`);
     return false;
   }
 
+  // 호환성 검사 함수
+  private isCompatibleMatch(user1: QueueUser, user2: any): boolean {
+    // 1. 정확한 매치: user1이 찾는 성별 = user2 성별, user2가 찾는 성별 = user1 성별
+    if (user1.targetGender === user2.myGender && user2.targetGender === user1.myGender) {
+      console.log(`정확한 매치: ${user1.userId}(${user1.myGender}→${user1.targetGender}) ↔ ${user2.userId}(${user2.myGender}→${user2.targetGender})`);
+      return true;
+    }
+    
+    // 2. "any" 매치: 한쪽이라도 "any"를 선택한 경우
+    if (user1.targetGender === 'any' && user2.targetGender === user1.myGender) {
+      console.log(`Any 매치 1: ${user1.userId}(any) ↔ ${user2.userId}(찾는성별:${user2.targetGender})`);
+      return true;
+    }
+    
+    if (user2.targetGender === 'any' && user1.targetGender === user2.myGender) {
+      console.log(`Any 매치 2: ${user1.userId}(찾는성별:${user1.targetGender}) ↔ ${user2.userId}(any)`);
+      return true;
+    }
+    
+    // 3. 둘 다 "any"인 경우: 성별만 다르면 매치
+    if (user1.targetGender === 'any' && user2.targetGender === 'any' && user1.myGender !== user2.myGender) {
+      console.log(`양쪽 Any 매치: ${user1.userId}(${user1.myGender},any) ↔ ${user2.userId}(${user2.myGender},any)`);
+      return true;
+    }
+    
+    return false;
+  }
+
+  // 이 함수는 더 이상 사용하지 않음 (단순화된 매칭 시스템으로 대체)
   private async findMatchAsync(user: QueueUser): Promise<MatchingQueueEntry | null> {
-    console.log(`🔍 [매칭 검색 시작] ${user.userId}: ${user.myGender} 찾는 성별: ${user.targetGender}`);
-    
-    // Enhanced matching logic with "any" support
-    // 1. 정확한 매치 찾기 (기존 로직)
-    console.log(`🔍 [1단계] 정확한 매치 검색...`);
-    let compatibleMatch = await db.select()
-      .from(matchingQueue)
-      .where(
-        and(
-          not(eq(matchingQueue.userId, user.userId)),
-          eq(matchingQueue.myGender, user.targetGender),
-          eq(matchingQueue.targetGender, user.myGender)
-        )
-      )
-      .orderBy(asc(matchingQueue.joinedAt))
-      .limit(1);
-    
-    console.log(`🔍 [1단계 결과] 정확한 매치 발견: ${compatibleMatch.length}개`);
-    
-    // 2. "any" 옵션 지원 매칭
-    if (compatibleMatch.length === 0) {
-      console.log(`🔍 [2단계] "any" 매칭 검색 시작...`);
-      
-      // 내가 "any"를 선택한 경우: 나를 찾는 사람들 찾기
-      if (user.targetGender === 'any') {
-        console.log(`🔍 [2-A] 내가 "any" 선택 - 나(${user.myGender})를 찾는 사람들 검색`);
-        compatibleMatch = await db.select()
-          .from(matchingQueue)
-          .where(
-            and(
-              not(eq(matchingQueue.userId, user.userId)),
-              eq(matchingQueue.targetGender, user.myGender)
-            )
-          )
-          .orderBy(asc(matchingQueue.joinedAt))
-          .limit(1);
-        console.log(`🔍 [2-A 결과] 나를 찾는 사람 발견: ${compatibleMatch.length}개`);
-      }
-      
-      // 상대방이 "any"를 선택한 경우: "any"를 선택한 사람들 찾기
-      if (compatibleMatch.length === 0) {
-        compatibleMatch = await db.select()
-          .from(matchingQueue)
-          .where(
-            and(
-              not(eq(matchingQueue.userId, user.userId)),
-              eq(matchingQueue.myGender, user.targetGender),
-              eq(matchingQueue.targetGender, 'any')
-            )
-          )
-          .orderBy(asc(matchingQueue.joinedAt))
-          .limit(1);
-      }
-      
-      // 둘 다 "any"인 경우: 성별만 다르면 매칭
-      if (compatibleMatch.length === 0 && user.targetGender === 'any') {
-        compatibleMatch = await db.select()
-          .from(matchingQueue)
-          .where(
-            and(
-              not(eq(matchingQueue.userId, user.userId)),
-              not(eq(matchingQueue.myGender, user.myGender)),
-              eq(matchingQueue.targetGender, 'any')
-            )
-          )
-          .orderBy(asc(matchingQueue.joinedAt))
-          .limit(1);
-      }
-    }
-    
-    if (compatibleMatch.length > 0) {
-      const match = compatibleMatch[0];
-      await this.removeFromQueueAsync(match.userId);
-      console.log(`💫 Enhanced 매치 발견 (DB): ${user.userId} <-> ${match.userId} (any 지원)`);
-      return match;
-    }
-    
     return null;
   }
 
