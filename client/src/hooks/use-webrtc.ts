@@ -199,46 +199,9 @@ export function useWebRTC(): UseWebRTCReturn {
     } catch (error) {
       console.error('Error accessing media devices:', error);
       
-      // Try even more basic fallback
-      try {
-        console.log('Trying most basic media access...');
-        const fallbackStream = await navigator.mediaDevices.getUserMedia({
-          video: { width: 320, height: 240 },
-          audio: true
-        });
-        console.log('Basic fallback media stream obtained');
-        setLocalStream(fallbackStream);
-        return fallbackStream;
-      } catch (fallbackError) {
-        console.error('All video attempts failed, trying audio-only:', fallbackError);
-        
-        // Try audio-only as last resort
-        try {
-          console.log('Trying audio-only...');
-          const audioOnlyStream = await navigator.mediaDevices.getUserMedia({
-            video: false,
-            audio: true
-          });
-          console.log('Audio-only stream obtained');
-          setLocalStream(audioOnlyStream);
-          return audioOnlyStream;
-        } catch (audioError) {
-          console.error('Audio-only also failed:', audioError);
-          
-          // Create a more informative error with permission hint
-          let errorMessage = '카메라나 마이크에 접근할 수 없습니다. ';
-          if ((error as any).name === 'NotAllowedError') {
-            errorMessage += '브라우저에서 권한을 허용해주세요.';
-          } else if ((error as any).name === 'NotFoundError') {
-            errorMessage += '카메라나 마이크가 연결되어 있는지 확인해주세요.';
-          } else {
-            errorMessage += '브라우저를 새로고침하거나 HTTPS 연결을 확인해주세요.';
-          }
-          
-          const basicError = new Error(errorMessage);
-          throw basicError;
-        }
-      }
+      // Simple fallback with clear error
+      const errorMessage = '카메라나 마이크 권한이 필요합니다. 브라우저에서 권한을 허용해주세요.';
+      throw new Error(errorMessage);
     }
   }, []);
 
@@ -246,7 +209,7 @@ export function useWebRTC(): UseWebRTCReturn {
     if (!peerConnection.current || !localStream) return null;
     
     try {
-      console.log('Creating ultra-fast WebRTC offer...');
+      console.log('Creating WebRTC offer...');
       
       // Add local stream tracks to peer connection immediately
       localStream.getTracks().forEach(track => {
@@ -264,7 +227,7 @@ export function useWebRTC(): UseWebRTCReturn {
       });
       
       await peerConnection.current.setLocalDescription(offer);
-      console.log('Ultra-fast offer created and set');
+      console.log('Offer created successfully');
       return offer;
     } catch (error) {
       console.error('Error creating offer:', error);
@@ -276,7 +239,7 @@ export function useWebRTC(): UseWebRTCReturn {
     if (!peerConnection.current || !localStream) return null;
     
     try {
-      console.log('Creating ultra-fast WebRTC answer...');
+      console.log('Creating WebRTC answer...');
       
       // Add local stream tracks immediately
       localStream.getTracks().forEach(track => {
@@ -294,7 +257,7 @@ export function useWebRTC(): UseWebRTCReturn {
       });
       
       await peerConnection.current.setLocalDescription(answer);
-      console.log('Ultra-fast answer created and set');
+      console.log('Answer created successfully');
       return answer;
     } catch (error) {
       console.error('Error creating answer:', error);
