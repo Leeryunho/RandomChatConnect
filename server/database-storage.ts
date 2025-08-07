@@ -127,7 +127,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Enhanced real-time matching system
-  async findMatchEnhanced(user: QueueUser, onMatchFound: (match: QueueUser) => void): Promise<void> {
+  async findMatchEnhanced(user: QueueUser, onMatchFound: (match: QueueUser) => void): Promise<boolean> {
     const match = await this.findMatchAsync(user);
     if (match) {
       // Convert database entry back to QueueUser format
@@ -139,7 +139,9 @@ export class DatabaseStorage implements IStorage {
         joinedAt: match.joinedAt || new Date()
       };
       onMatchFound(queueMatch);
+      return true; // Match found
     }
+    return false; // No match found
   }
 
   private async findMatchAsync(user: QueueUser): Promise<MatchingQueueEntry | null> {

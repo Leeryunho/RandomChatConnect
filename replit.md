@@ -21,6 +21,7 @@ This is a full-stack video chat application built with React, Express, and WebRT
 - ✅ **WebRTC 연결 안정성 대폭 개선** - 매칭 후 "연결중" 문제 해결, 800ms 빠른 연결 처리
 - ✅ **UI 디자인 개선 완료** - 큰 배경 이모티콘 추가, 깔끔한 전문적 디자인 적용
 - ✅ **서버 오류 수정** - profileImageUrl → profilePicture 속성명 통일
+- ✅ **중복 연결 문제 완전 해결** - 1:多 연결 버그 수정, 매칭 로직 통합으로 1:1 보장
 
 ## User Preferences
 
