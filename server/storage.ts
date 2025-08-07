@@ -1,7 +1,7 @@
 import { users, chatSessions, type User, type InsertUser, type ChatSession, type InsertChatSession, type QueueUser, type ActiveConnection } from "@shared/schema";
 
 export interface IStorage {
-  getUser(id: number): Promise<User | undefined>;
+  getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   createChatSession(session: InsertChatSession): Promise<ChatSession>;
@@ -38,8 +38,9 @@ export class MemStorage implements IStorage {
     this.currentSessionId = 1;
   }
 
-  async getUser(id: number): Promise<User | undefined> {
-    return this.users.get(id);
+  async getUser(id: string): Promise<User | undefined> {
+    const numId = parseInt(id);
+    return this.users.get(numId);
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {

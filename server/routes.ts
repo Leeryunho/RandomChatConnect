@@ -61,8 +61,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
             // 통합 매칭 시스템 (중복 로직 제거)
             let matchFound = false;
             
+            console.log(`🔍 매칭 시작: ${userId}, 성별: ${myGender}, 찾는 성별: ${targetGender}`);
+            
             if (storage instanceof DatabaseStorage) {
               // Enhanced database matching system
+              console.log(`📊 Enhanced 데이터베이스 매칭 시작: ${userId}`);
               matchFound = await storage.findMatchEnhanced(queueUser, (match) => {
                 // 매치 생성
                 const connection: ActiveConnection = {
