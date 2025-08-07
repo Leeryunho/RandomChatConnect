@@ -266,6 +266,9 @@ export default function Home() {
   }, []);
 
   const handleStartMatching = useCallback((myGender: 'male' | 'female', targetGender: 'male' | 'female' | 'any') => {
+    console.log('🎯 [매칭 버튼 클릭됨] handleStartMatching 호출됨!');
+    console.log('🎯 [매칭 버튼 클릭됨] 파라미터:', { myGender, targetGender, userId });
+    
     // Store preferences for next matching
     const prefs = { myGender, targetGender };
     setLastMatchingPrefs(prefs);
@@ -274,6 +277,7 @@ export default function Home() {
     
     // Change state immediately
     setAppState('matching');
+    console.log('🔄 앱 상태 변경: gender-selection → matching');
     
     // Force send message with retry logic
     const sendMatchingMessage = () => {
