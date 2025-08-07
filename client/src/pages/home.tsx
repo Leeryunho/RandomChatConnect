@@ -269,35 +269,42 @@ export default function Home() {
     // Store preferences for next matching
     const prefs = { myGender, targetGender };
     setLastMatchingPrefs(prefs);
-    console.log('매칭 설정 저장:', prefs);
+    console.log('🚀 매칭 시작! 설정:', prefs);
+    console.log('🔗 WebSocket 상태:', { isConnected, sendMessage: !!sendMessage, onlineCount, queueSize });
     
-    // Change state and join queue
+    // Change state immediately
     setAppState('matching');
     
-    // Ensure WebSocket is connected before sending
-    if (isConnected && sendMessage) {
-      console.log('큐 참여 요청 전송');
-      sendMessage({
-        type: 'join_queue',
+    // Force send message with retry logic
+    const sendMatchingMessage = () => {
+      const message = {
+        type: 'join_queue' as const,
         data: { myGender, targetGender, userId }
-      });
-    } else {
-      console.log('WebSocket 연결 대기 중...');
-      // Wait for connection and retry
-      const checkConnection = () => {
-        if (isConnected && sendMessage) {
-          console.log('WebSocket 연결 완료 - 큐 참여');
-          sendMessage({
-            type: 'join_queue',
-            data: { myGender, targetGender, userId }
-          });
-        } else {
-          setTimeout(checkConnection, 500);
-        }
       };
-      checkConnection();
-    }
-  }, [sendMessage, userId, isConnected]);
+      
+      console.log('📤 매칭 메시지 전송 시도:', message);
+      
+      if (sendMessage) {
+        try {
+          sendMessage(message);
+          console.log('✅ 매칭 메시지 전송 성공');
+        } catch (error) {
+          console.error('❌ 매칭 메시지 전송 실패:', error);
+        }
+      } else {
+        console.log('❌ sendMessage가 null입니다');
+      }
+    };
+    
+    // Try immediately
+    sendMatchingMessage();
+    
+    // Also retry after short delay regardless of connection status
+    setTimeout(sendMatchingMessage, 200);
+    setTimeout(sendMatchingMessage, 500);
+    setTimeout(sendMatchingMessage, 1000);
+    
+  }, [sendMessage, userId, isConnected, onlineCount, queueSize]);
 
   const handleCancelMatching = useCallback(() => {
     setAppState('gender-selection');
