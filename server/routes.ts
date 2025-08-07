@@ -58,9 +58,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
               joinedAt: new Date(),
             };
 
-            // Enhanced database matching system
+            // 통합 매칭 시스템 (중복 로직 제거)
+            let matchFound = false;
+            
             if (storage instanceof DatabaseStorage) {
-              await storage.findMatchEnhanced(queueUser, (match) => {
+              // Enhanced database matching system
+              matchFound = await storage.findMatchEnhanced(queueUser, (match) => {
                 // 매치 생성
                 const connection: ActiveConnection = {
                   user1: userId,
@@ -100,14 +103,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
                   }));
                 }
               });
-              
-              // If no match found, add to queue  
-              storage.addToQueue(queueUser);
             } else {
               // Fallback to memory-based matching
               const match = storage.findMatch(queueUser);
               
               if (match) {
+                matchFound = true; // 매치 발견 플래그 설정
                 // 매치 생성
                 const connection: ActiveConnection = {
                   user1: userId,
@@ -144,22 +145,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
                     }
                   }));
                 }
-              } else {
-                // 큐에 추가
-                storage.addToQueue(queueUser);
-                
-                console.log(`큐 대기: ${userId}, 큐 크기: ${storage.getQueueSize()}`);
-                
-                if (ws.readyState === WebSocket.OPEN) {
-                  ws.send(JSON.stringify({
-                    type: 'queue_joined',
-                    data: { 
-                      position: storage.getQueueSize(),
-                      onlineCount: onlineUsers.size,
-                      waitingInQueue: storage.getQueueSize()
-                    }
-                  }));
-                }
+              }
+            }
+            
+            // 매치가 없을 때만 큐에 추가 (중복 추가 방지)
+            if (!matchFound) {
+              storage.addToQueue(queueUser);
+              
+              console.log(`큐 대기: ${userId}, 큐 크기: ${storage.getQueueSize()}`);
+              
+              if (ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({
+                  type: 'queue_joined',
+                  data: { 
+                    position: storage.getQueueSize(),
+                    onlineCount: onlineUsers.size,
+                    waitingInQueue: storage.getQueueSize()
+                  }
+                }));
               }
             }
             
