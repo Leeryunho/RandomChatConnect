@@ -8,7 +8,7 @@ import {
   Monitor, 
   SkipForward, 
   PhoneOff,
-
+  MessageCircle,
   Sparkles
 } from 'lucide-react';
 
@@ -21,7 +21,7 @@ interface VideoControlsProps {
   onToggleScreenShare: () => void;
   onNextUser: () => void;
   onEndCall: () => void;
-
+  onOpenChat?: () => void;
   onOpenFilters?: () => void;
 }
 
@@ -34,7 +34,7 @@ export function VideoControls({
   onToggleScreenShare,
   onNextUser,
   onEndCall,
-
+  onOpenChat,
   onOpenFilters,
 }: VideoControlsProps) {
   return (
@@ -99,7 +99,16 @@ export function VideoControls({
             </Button>
           )}
 
-
+          {/* Chat Button */}
+          {onOpenChat && (
+            <Button
+              onClick={onOpenChat}
+              size="sm"
+              className="w-7 h-7 rounded-lg transition-colors bg-gray-700 hover:bg-gray-800"
+            >
+              <MessageCircle className="text-white" size={12} />
+            </Button>
+          )}
           
           {/* Next User */}
           <Button
@@ -126,7 +135,7 @@ export function VideoControls({
           <span className="text-xs text-gray-600 w-14 text-center">화면</span>
           <span className="text-xs text-gray-600 w-14 text-center">공유</span>
           {onOpenFilters && <span className="text-xs text-gray-600 w-14 text-center">보정</span>}
-
+          {onOpenChat && <span className="text-xs text-gray-600 w-14 text-center">채팅</span>}
           <span className="text-xs text-gray-600 w-14 text-center">다음</span>
           <span className="text-xs text-gray-600 w-14 text-center">종료</span>
         </div>
